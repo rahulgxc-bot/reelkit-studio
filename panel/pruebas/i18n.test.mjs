@@ -7,9 +7,12 @@ import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const leer = (i) => JSON.parse(readFileSync(join(RAIZ, 'i18n', `${i}.json`), 'utf8'));
-const ES = leer('es');
-const EN = leer('en');
+const IDIOMAS = readdirSync(join(RAIZ, 'i18n'))
+  .filter((f) => f.endsWith('.json'))
+  .sort()
+  .map((f) => [f.slice(0, -5), JSON.parse(readFileSync(join(RAIZ, 'i18n', f), 'utf8'))]);
+const ES = Object.fromEntries(IDIOMAS).es;
+const OTROS = IDIOMAS.filter(([nombre]) => nombre !== 'es');
 
 const tipo = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : typeof v);
 const buscar = (obj, clave) => clave.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
@@ -32,18 +35,25 @@ const sinComentarios = (src) => src
   .replace(/(^|[^:'"`\\/])\/\/[^\n]*/g, (m, a) => a + ' '.repeat(m.length - a.length));
 const JS = archivosJs(join(RAIZ, 'panel', 'public', 'js')).map((f) => ({ f: relative(RAIZ, f), src: sinComentarios(readFileSync(f, 'utf8')) }));
 
-test('es.json y en.json tienen exactamente las mismas claves, tipos y huecos {x}', () => {
+test('todos los i18n/*.json tienen exactamente las mismas claves, tipos y huecos {x} que es.json', () => {
   const es = new Map(hojas(ES));
-  const en = new Map(hojas(EN));
-  assert.deepEqual([...es.keys()].filter((k) => !en.has(k)), [], 'claves que faltan en en.json');
-  assert.deepEqual([...en.keys()].filter((k) => !es.has(k)), [], 'claves que sobran en en.json (o faltan en es.json)');
   const malas = [];
   for (const [k, v] of es) {
-    const w = en.get(k);
-    if (tipo(v) !== tipo(w)) malas.push(`${k}: ${tipo(v)} en es, ${tipo(w)} en en`);
-    else if (Array.isArray(v) && v.length !== w.length) malas.push(`${k}: ${v.length} elementos en es, ${w.length} en en`);
-    else if (typeof v === 'string' && huecos(v) !== huecos(w)) malas.push(`${k}: huecos {${huecos(v)}} en es, {${huecos(w)}} en en`);
     if (typeof v === 'string' && !v.trim() && k !== 'idioma') malas.push(`${k}: vacío en es`);
+  }
+  for (const [nombre, datos] of OTROS) {
+    const otro = new Map(hojas(datos));
+    const faltan = [...es.keys()].filter((k) => !otro.has(k));
+    const sobran = [...otro.keys()].filter((k) => !es.has(k));
+    if (faltan.length) malas.push(`${nombre}.json: faltan claves: ${faltan.join(', ')}`);
+    if (sobran.length) malas.push(`${nombre}.json: sobran claves: ${sobran.join(', ')}`);
+    for (const [k, v] of es) {
+      if (!otro.has(k)) continue;
+      const w = otro.get(k);
+      if (tipo(v) !== tipo(w)) malas.push(`${nombre}.json ${k}: ${tipo(v)} en es, ${tipo(w)} en ${nombre}`);
+      else if (Array.isArray(v) && v.length !== w.length) malas.push(`${nombre}.json ${k}: ${v.length} elementos en es, ${w.length} en ${nombre}`);
+      else if (typeof v === 'string' && huecos(v) !== huecos(w)) malas.push(`${nombre}.json ${k}: huecos {${huecos(v)}} en es, {${huecos(w)}} en ${nombre}`);
+    }
   }
   assert.deepEqual(malas, []);
 });
@@ -83,7 +93,7 @@ test('las claves con partes variables (t(`a.b.${x}`)) tienen su grupo y los valo
   };
   const faltan = [];
   for (const [grupo, ks] of Object.entries(esperados)) {
-    for (const k of ks) for (const [n, j] of [['es', ES], ['en', EN]]) if (buscar(j, `${grupo}.${k}`) === undefined) faltan.push(`${n}: ${grupo}.${k}`);
+    for (const k of ks) for (const [n, j] of IDIOMAS) if (buscar(j, `${grupo}.${k}`) === undefined) faltan.push(`${n}: ${grupo}.${k}`);
   }
   assert.deepEqual(faltan, []);
 });
