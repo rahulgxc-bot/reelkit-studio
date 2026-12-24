@@ -68,17 +68,17 @@ export async function instalarNavegador({ onProgreso } = {}) {
   return r.executablePath;
 }
 
-/** Argumentos de Chrome para capturas rápidas y deterministas. */
-export const ARGS_CHROME = ['--disable-gpu', '--run-all-compositor-stages-before-draw', '--disable-frame-rate-limit', '--disable-gpu-vsync',
+/**
+ * Argumentos de Chrome para capturas rápidas y deterministas. Sin --run-all-compositor-stages-before-draw: con
+ * --disable-frame-rate-limit hacía que Chrome dibujara sin parar en reposo, y los fotogramas salen idénticos sin ella
+ * (y la captura, más rápida).
+ */
+export const ARGS_CHROME = ['--disable-gpu', '--disable-frame-rate-limit', '--disable-gpu-vsync',
   '--allow-file-access-from-files', '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--force-color-profile=srgb', '--font-render-hinting=none', '--disable-extensions',
   // sin red: la composición es local (file:// y data:). Si algo inyectado intentara mandar datos fuera, no llega.
   '--proxy-server=127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--disable-component-update', '--disable-domain-reliability', '--no-pings'];
 
-/**
- * Para abrir composiciones solo para medirlas (las pruebas): sin --run-all-compositor-stages-before-draw ni
- * --disable-frame-rate-limit. Juntas hacen que Chrome dibuje sin parar aunque no haya nada que dibujar (varios núcleos
- * al 100 %, también sin pestañas); en un equipo de 4 núcleos con dos Chrome abiertos, las páginas dejan de cargar.
- */
-export const ARGS_CHROME_MEDIR = ARGS_CHROME.filter((a) => a !== '--run-all-compositor-stages-before-draw' && a !== '--disable-frame-rate-limit');
+/** Para abrir composiciones solo para medirlas (las pruebas): sin --disable-frame-rate-limit, no hace falta. */
+export const ARGS_CHROME_MEDIR = ARGS_CHROME.filter((a) => a !== '--disable-frame-rate-limit');
