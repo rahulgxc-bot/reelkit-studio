@@ -1,0 +1,12 @@
+{
+  "id": "marcador",
+  "nombre": "Marcador",
+  "autor": "ReelKit",
+  "descripcion": "Hasta 3 palabras en minúsculas; la que suena se pinta con un trazo de rotulador de color detrás, un poco torcido, como subrayado a mano.",
+  "palabrasMax": 3,
+  "maxCaracteres": 22,
+  "mayusculas": false,
+  "animacion": "caja",
+  "colorClave": "#ffffff",
+  "colorActiva": "acento"
+}

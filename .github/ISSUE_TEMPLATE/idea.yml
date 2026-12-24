@@ -1,0 +1,28 @@
+name: Idea
+description: Propose a feature or improvement / Propón una mejora
+labels: ["idea", "triage"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: What problem does it solve? / ¿Qué problema resuelve?
+      placeholder: When I edit long videos I can't find where I said a word.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: What would you like? / ¿Qué te gustaría?
+      placeholder: A search box over the transcript that jumps to that second.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternatives you considered / Alternativas
+  - type: checkboxes
+    id: ayuda
+    attributes:
+      label: Want to build it? / ¿Quieres hacerlo tú?
+      options:
+        - label: I'd like to open the PR myself / Me gustaría hacer el PR

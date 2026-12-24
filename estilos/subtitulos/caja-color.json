@@ -1,0 +1,12 @@
+{
+  "id": "caja-color",
+  "nombre": "Caja de color",
+  "autor": "ReelKit",
+  "descripcion": "2 palabras en blanco con contorno; la que suena va dentro de una caja de color, como texto seleccionado.",
+  "palabrasMax": 2,
+  "maxCaracteres": 16,
+  "mayusculas": true,
+  "animacion": "caja",
+  "colorClave": "acento",
+  "colorActiva": "acento"
+}

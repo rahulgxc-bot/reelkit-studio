@@ -1,0 +1,50 @@
+name: Bug
+description: Something doesn't work / Algo no funciona
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. English or Spanish, both are fine. / Gracias. Puedes escribir en español o en inglés.
+        **Do not paste API keys or personal data.** / **No pegues claves ni datos personales.**
+  - type: textarea
+    id: que-pasa
+    attributes:
+      label: What happened? / ¿Qué ha pasado?
+      placeholder: I uploaded a 40 s video, picked "viral" and the preview stays at 0 %.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Steps to reproduce / Pasos para que pase
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `npm run doctor` (or `reelkit doctor`)
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: donde
+    attributes:
+      label: Where? / ¿Dónde?
+      options: [Panel, Claude Code plugin, Command line / Terminal, Installer / Instalador]
+    validations:
+      required: true
+  - type: input
+    id: sistema
+    attributes:
+      label: OS / Sistema
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04…
+  - type: textarea
+    id: registro
+    attributes:
+      label: Error messages / Mensajes de error
+      description: From the terminal window or the browser console.
+      render: text

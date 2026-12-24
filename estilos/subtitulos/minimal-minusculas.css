@@ -1,0 +1,8 @@
+/* Minimal: minúsculas, contorno fino y sombra suave. Sin golpes. */
+.rk-sub { gap: 0 18px; }
+.rk-pal {
+  font-family: 'RK Sans', sans-serif; font-weight: 800; font-size: 80px; line-height: 1.1; letter-spacing: -0.015em;
+  color: #fff; -webkit-text-stroke: 7px rgba(0, 0, 0, .85); paint-order: stroke fill;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, .55);
+}
+.rk-pal.clave { color: var(--rk-clave); }

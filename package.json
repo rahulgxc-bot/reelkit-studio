@@ -1,0 +1,27 @@
+{
+  "name": "reelkit-studio",
+  "version": "0.1.0",
+  "description": "Editor de reels gratis y en local: quita silencios, subtítulos palabra a palabra, 3 estilos, edición por voz. Con panel y plugin de Claude Code.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "reelkit": "motor/cli.mjs"
+  },
+  "scripts": {
+    "panel": "node panel/server.mjs",
+    "doctor": "node motor/cli.mjs doctor",
+    "revisar": "node scripts/revisar-publicacion.mjs",
+    "galeria": "node scripts/galeria.mjs",
+    "test": "node --test",
+    "arrancar": "node instalar/arrancar.mjs",
+    "probar:mcp": "node mcp/probar.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@puppeteer/browsers": "^3.3.3",
+    "gsap": "^3.13.0",
+    "puppeteer-core": "^24.43.1"
+  }
+}

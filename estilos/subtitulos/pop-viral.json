@@ -1,0 +1,12 @@
+{
+  "id": "pop-viral",
+  "nombre": "Pop viral",
+  "autor": "ReelKit",
+  "descripcion": "1-2 palabras grandes que saltan con un golpe de escala; la que suena se ilumina en color. Para ritmo rápido.",
+  "palabrasMax": 2,
+  "maxCaracteres": 14,
+  "mayusculas": true,
+  "animacion": "pop-palabra",
+  "colorClave": "acento",
+  "colorActiva": "acento"
+}

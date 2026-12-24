@@ -1,0 +1,97 @@
+# Contributing to ReelKit Studio
+
+Thanks for helping. Most contributions are **one new file**: a caption style, an effect, a scene, a sound or a translation. Copy an existing one, change it, test it, open a PR. Your name goes into the [gallery](docs/GALERIA.md).
+
+> Puedes escribir issues y PRs en español o en inglés. The code and field names are in Spanish (the project started in Spanish); the glossary below covers what you need.
+
+**Glossary**: `nombre` = name · `descripcion` = description · `autor` = author (your GitHub username) · `estilo` = style · `efecto` = effect · `escena` = scene · `subtitulos` = captions · `params` = options · `defecto` = default value · `t` / `dur` = start time / duration in seconds.
+
+## Setup (5 minutes)
+
+```sh
+git clone https://github.com/thedestructorrrr/reelkit-studio reelkit && cd reelkit
+npm install
+npm run doctor        # tells you if FFmpeg, Chrome/Edge or Whisper are missing
+npm test              # all tests with node --test
+```
+
+You also need a short test video: record 10–20 seconds of yourself talking with your phone and put it in `pruebas-locales/` (that folder is git-ignored and never uploaded).
+
+```sh
+node motor/cli.mjs editar pruebas-locales/clip.mp4 --estilo limpio   # prints a project id
+```
+
+## Create a caption style in 10 minutes
+
+A caption style is two files in `estilos/subtitulos/`: a JSON with the settings and a CSS with the look.
+
+1. Copy both files of the closest style, using your style id in lowercase with hyphens:
+   ```sh
+   cp estilos/subtitulos/dos-palabras-blanco.json estilos/subtitulos/my-style.json
+   cp estilos/subtitulos/dos-palabras-blanco.css  estilos/subtitulos/my-style.css
+   ```
+2. In the JSON, change `id` (same as the file name), `nombre`, `descripcion`, and add `"autor": "your-github-user"`. Options:
+   - `palabrasMax`: 1 to 3 words on screen at once
+   - `maxCaracteres`: max letters per group
+   - `mayusculas`: `true` for UPPERCASE
+   - `animacion`: `pop`, `pop-palabra`, `karaoke` or `caja`
+   - `colorClave` / `colorActiva`: a color like `"#FFD84D"` or `"acento"` (the accent color of the reel style)
+3. In the CSS, style these classes: `.rk-sub` (the group), `.rk-pal` (each word), `.rk-pal.clave` (keywords), `.rk-pal.activa` (the word being spoken). Variables: `--rk-acento`, `--rk-clave`, `--rk-activa`. Fonts available: `'RK Sans'` (Montserrat, weights 100–900) and `'RK Display'` (Bebas Neue). Use sizes that read well on a phone (80–110 px on a 1080×1920 canvas).
+4. Try it on your project and render a quick preview:
+   ```sh
+   node motor/cli.mjs orden <id> '{"tipo":"subtitulos","params":{"estilo":"my-style"}}'
+   node motor/cli.mjs previa <id>
+   ```
+   Or open the panel (`npm run panel`) and pick it in the editor.
+5. Run `npm run galeria` and `npm run revisar`, then open the PR with a screenshot or a short GIF.
+
+## Create an effect
+
+An effect is one file in `efectos/` that exports `{ id, nombre, descripcion, autor, capa, durPorDefecto, params, html(evento, ctx) }`.
+
+1. Copy the closest one: `efectos/flash.js` (overlay on top of the video) or `efectos/zoom.js` (moves the camera, `capa: 'camara'`).
+2. Change `id` (same as the file name), `nombre`, `descripcion`, `autor`, and the `params` users can tweak (`tipo`: `numero`, `color` or `opcion`, with `defecto`).
+3. `html(e, ctx)` returns `{ html?, css?, js? }`:
+   - `html`: what is drawn over the video inside `ctx.sel`, visible from `e.t` to `e.t + e.dur`
+   - `css`: prefix your classes with `ctx.id` so they don't clash
+   - `js`: GSAP tweens on `tl`, the reel timeline in seconds. Use `immediateRender: false`
+   - with `capa: 'camara'`, animate `ctx.cam` to move or scale the video itself
+4. Rules: everything depends on time `t`. No `Math.random()`, `Date` or `setTimeout`, or the render will flicker.
+5. Test it:
+   ```sh
+   node motor/cli.mjs orden <id> '{"tipo":"efecto","t":2,"nombre":"my-effect"}'
+   node motor/cli.mjs previa <id>
+   ```
+6. `npm test`, `npm run galeria`, `npm run revisar`, PR with a GIF.
+
+## Create a scene
+
+Scenes are animated drawings (growth chart, calendar, steps…) that work in all 6 drawing styles automatically.
+
+1. `cp escenas/escenas/_plantilla.js escenas/escenas/my-scene.js`. The template explains every helper in its header.
+2. Change `'mi-escena'` to `'my-scene'`, fill in `nombre`, `descripcion`, `autor` and `params`, and draw in `dibujar(api, t, p)` with `api.mancha`, `api.trazo`, `api.arco`, `api.texto` and `api.rotulo`, colors from `api.pal` and sizes relative to `api.zona.s`.
+3. Look at it in every style without rendering a video:
+   ```sh
+   node escenas/galeria.mjs my-scene
+   ```
+   Open `pruebas-locales/escenas/my-scene.png`. The script also checks that the same `t` always draws the same frame.
+4. `npm run galeria`, `npm run revisar`, PR with the PNG.
+
+## Other good contributions
+
+- **Translation of the panel**: copy `i18n/es.json` to `i18n/<lang>.json` and translate the values, not the keys.
+- **Sound effects and music genres**: they are synthesized in `sonido/sfx.mjs` (`SFX`) and `sonido/musica.mjs` (`GENEROS`). No samples or third-party audio files, ever.
+- **Reel styles**: `estilos/limpio.json`, `viral.json` and `animado.json` decide how often to zoom, which effects to use and which music.
+
+Ready-to-pick tasks, each under an hour: [docs/ISSUES_INICIALES.md](docs/ISSUES_INICIALES.md).
+
+## Rules for every PR
+
+- One idea per PR. Small is better.
+- `npm test` and `npm run revisar` pass (CI runs both). `revisar` blocks API keys, personal paths and audio/video files.
+- No assets you don't have the right to share: no music, sound effects, images or fonts from other people unless their license allows redistribution (fonts: SIL OFL, with its `OFL.txt`).
+- Node 20+, ES modules (`.mjs` or `export default`), no new dependencies without asking in an issue first.
+- Text shown to users is in Spanish and goes in `i18n/es.json` when it is panel text.
+- Add `autor` with your GitHub username to anything you create.
+
+By contributing you agree that your work is published under the [MIT license](LICENSE) and that you follow the [Code of Conduct](CODE_OF_CONDUCT.md).

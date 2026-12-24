@@ -1,0 +1,38 @@
+name: New style, effect or scene / Nuevo estilo, efecto o escena
+description: Propose (or claim) a caption style, effect, scene, sound or music genre
+labels: ["galeria", "good first issue"]
+body:
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Type / Tipo
+      options:
+        - Caption style / Estilo de subtítulos (estilos/subtitulos/)
+        - Effect / Efecto (efectos/)
+        - Scene / Escena (escenas/escenas/)
+        - Scene drawing style / Estilo de dibujo (escenas/estilos/)
+        - Sound effect / Sonido (sonido/sfx.mjs)
+        - Music genre / Género de música (sonido/musica.mjs)
+        - Reel style / Estilo de reel (estilos/)
+    validations:
+      required: true
+  - type: input
+    id: nombre
+    attributes:
+      label: Name and id / Nombre e id
+      placeholder: "Neon outline (neon-contorno)"
+    validations:
+      required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: What does it look or sound like? / ¿Cómo se ve o suena?
+      description: A reference link or screenshot helps a lot. Only link to things, don't attach copyrighted media.
+    validations:
+      required: true
+  - type: checkboxes
+    id: hacer
+    attributes:
+      label: Who builds it? / ¿Quién lo hace?
+      options:
+        - label: I'll open the PR (follow CONTRIBUTING.md) / Hago yo el PR

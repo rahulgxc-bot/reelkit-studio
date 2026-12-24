@@ -1,0 +1,8 @@
+.rk-sub { gap: 0 32px; }
+.rk-pal {
+  font-family: 'RK Sans', sans-serif; font-weight: 900; font-size: 104px; line-height: 1.02; letter-spacing: -0.02em;
+  color: #fff; -webkit-text-stroke: 15px #000; paint-order: stroke fill;
+  text-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+  transform-origin: 50% 70%;
+}
+.rk-pal.clave { color: var(--rk-clave); }

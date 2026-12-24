@@ -1,0 +1,12 @@
+{
+  "id": "minimal-minusculas",
+  "nombre": "Minimal en minúsculas",
+  "autor": "ReelKit",
+  "descripcion": "Hasta 3 palabras en minúsculas, más pequeñas y limpias, que aparecen con un fundido suave. Para vídeos calmados, de estética o de marca personal.",
+  "palabrasMax": 3,
+  "maxCaracteres": 24,
+  "mayusculas": false,
+  "animacion": "fundido",
+  "colorClave": "acento",
+  "colorActiva": "#ffffff"
+}

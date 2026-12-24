@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "reelkit": { "command": "node", "args": ["mcp/servidor.mjs"] },
+    "reelkit-canal": { "command": "node", "args": ["mcp/canal.mjs"] }
+  }
+}

@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: FFmpeg (for tests that touch audio or video)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci --no-audit --no-fund
+      - name: Tests
+        run: node --test
+      - name: Nothing private before publishing
+        run: node scripts/revisar-publicacion.mjs
+      - name: Gallery is up to date
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: node scripts/galeria.mjs --comprobar
+
+  instaladores:
+    name: Installer syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh -n instalar/install.sh && bash -n instalar/install.sh
+      - name: shellcheck
+        run: shellcheck -S warning instalar/install.sh
+      - name: install.sh dry run
+        run: sh instalar/install.sh --prueba
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $errs = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/instalar/install.ps1", [ref]$null, [ref]$errs) | Out-Null
+          if ($errs.Count) { $errs | ForEach-Object { Write-Error $_.Message }; exit 1 }
+
+  instalador-windows:
+    name: Windows installer dry run
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.ps1 -Prueba (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $errs = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\instalar\install.ps1", [ref]$null, [ref]$errs) | Out-Null
+          if ($errs.Count) { $errs | ForEach-Object { Write-Error $_.Message }; exit 1 }
+          .\instalar\install.ps1 -Prueba -SinAccesos -NoAbrir

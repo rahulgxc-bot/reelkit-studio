@@ -1,0 +1,14 @@
+/* Marcador: la palabra que suena lleva detrás un trazo de rotulador (la .rk-caja que anima el motor). */
+.rk-sub { gap: 0 16px; }
+.rk-pal {
+  position: relative; isolation: isolate; padding: 0 10px;
+  font-family: 'RK Sans', sans-serif; font-weight: 900; font-size: 84px; line-height: 1.15; letter-spacing: -0.02em;
+  color: #fff; -webkit-text-stroke: 9px #000; paint-order: stroke fill;
+}
+.rk-pal .rk-caja {
+  position: absolute; left: -2px; right: -2px; top: 30%; bottom: -4%; z-index: -1;
+  background: var(--rk-activa); opacity: .92; border-radius: 6px 18px 8px 22px / 14px 8px 18px 10px;
+  transform-origin: 0 50%; transform: scaleX(0);
+  rotate: -1.5deg; /* aparte de transform: el motor anima scaleX y una matriz con escala 0 no se puede descomponer */
+}
+.rk-pal.clave { color: var(--rk-clave); }

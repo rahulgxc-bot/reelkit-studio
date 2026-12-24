@@ -1,0 +1,521 @@
+{
+  "idioma": "en",
+  "app": {
+    "nombre": "ReelKit Studio",
+    "lema": "Free, local reel editor",
+    "modoPrueba": "Test engine",
+    "modoPruebaAyuda": "The real engine isn't ready yet: videos are samples.",
+    "nav": {
+      "nuevo": "New video",
+      "biblioteca": "Library",
+      "ajustes": "Settings",
+      "ia": "Generate with AI"
+    },
+    "cargando": "Loading…",
+    "volver": "Back",
+    "cancelar": "Cancel",
+    "guardar": "Save",
+    "copiar": "Copy",
+    "copiado": "Copied",
+    "cerrar": "Close",
+    "reintentar": "Retry",
+    "errorRed": "Can't reach the panel. Is the server still running?"
+  },
+  "bienvenida": {
+    "pasos": [
+      "Your setup",
+      "Optional keys",
+      "Your preferences"
+    ],
+    "titulo": "Your reel editor, free and on your computer",
+    "subtitulo": "Before we start, I check you have what you need. It takes a few seconds.",
+    "comprobando": "Checking your setup…",
+    "repetir": "Check again",
+    "todoBien": "All set to edit.",
+    "faltaAlgo": "{n} thing is missing. Copy the command and run it in a terminal.",
+    "faltanCosas": "{n} things are missing. Copy the commands and run them in a terminal.",
+    "opcional": "Optional",
+    "arreglar": "To fix it:",
+    "seguir": "Continue",
+    "seguirIgual": "Continue anyway",
+    "claveDe": "Key {i} of {n}",
+    "pegarClave": "Paste your key",
+    "guardada": "Saved: {mascara}",
+    "cambiar": "Change",
+    "borrar": "Remove",
+    "ahoraNo": "Not now",
+    "guardarSeguir": "Save and continue",
+    "dondeSeGuarda": "Stored only on your computer ({ruta}). It's never uploaded anywhere.",
+    "conseguirla": "Where to get it",
+    "claves": {
+      "openai": {
+        "nombre": "OpenAI",
+        "para": "Faster transcription",
+        "texto": "Whisper transcribes for free on your computer. If your PC is slow, an OpenAI key gets transcripts done in seconds (it costs cents per video).",
+        "url": "https://platform.openai.com/api-keys"
+      },
+      "elevenlabs": {
+        "nombre": "ElevenLabs",
+        "para": "AI sound effects",
+        "texto": "Generate custom sound effects (a hit, a door, applause). Without a key, ReelKit Studio uses its own royalty-free sounds.",
+        "aviso": "On the ElevenLabs free plan you can't use the sounds in commercial content and you must credit them.",
+        "url": "https://elevenlabs.io/app/settings/api-keys"
+      },
+      "apimart": {
+        "nombre": "APIMart",
+        "para": "AI images and videos",
+        "texto": "Generate AI images and clips right inside your reels. You only pay for what you generate, directly to them.",
+        "url": "https://apimart.ai"
+      }
+    },
+    "gustos": {
+      "titulo": "How do you like your videos?",
+      "subtitulo": "I use this to set up the 3 styles. You can change it anytime.",
+      "ritmo": "Pace",
+      "ritmos": {
+        "tranquilo": "Relaxed",
+        "medio": "Medium",
+        "rapido": "Fast"
+      },
+      "ritmosAyuda": {
+        "tranquilo": "Few cuts, room to breathe",
+        "medio": "Typical for reels",
+        "rapido": "A change every second"
+      },
+      "musica": "Background music",
+      "musicaSi": "Yes",
+      "musicaNo": "No music",
+      "genero": "Genre",
+      "generos": {
+        "lofi": "Lo-fi",
+        "electronica": "Electronic",
+        "hiphop": "Hip hop",
+        "ambiente": "Ambient",
+        "piano": "Piano",
+        "acustica": "Acoustic"
+      },
+      "subtitulos": "Caption size",
+      "tamanos": {
+        "pequeno": "Small",
+        "mediano": "Medium",
+        "grande": "Large"
+      },
+      "ejemplo": "LIKE | THIS",
+      "vozNavegador": "Browser dictation",
+      "vozNavegadorAyuda": "Faster, but your voice goes through your browser's service. By default, Whisper runs on your computer.",
+      "terminar": "Start editing",
+      "idioma": "Panel language",
+      "idiomaAuto": "Automatic",
+      "subidas": "Reference videos and audio for AI",
+      "subidasModos": {
+        "desactivado": "Off",
+        "http": "My receiver"
+      },
+      "subidasAyuda": {
+        "desactivado": "Reference images still work. Videos and audio need a public URL, so they aren't sent.",
+        "apimart": "Uploaded to APIMart and public for 3 days. Only when you generate something with them.",
+        "http": "Uploaded to your own server (it receives the file and returns { url })."
+      },
+      "subidasToken": "Token (optional)",
+      "subidasGuardadas": "Saved",
+      "whisper": "Transcription on your computer",
+      "whisperCalidades": {
+        "rapida": "Fast",
+        "equilibrada": "Balanced",
+        "maxima": "Best"
+      },
+      "whisperAyuda": {
+        "rapida": "Twice as fast. May miss an unusual word",
+        "equilibrada": "Recommended: just as reliable, and faster",
+        "maxima": "Tries more options per word. Takes 30% longer"
+      }
+    },
+    "clavesTitulo": "Optional keys",
+    "clavesSubtitulo": "ReelKit Studio works without any of them. Add them only if you want faster transcription or AI.",
+    "whisper": {
+      "usarOpenai": "Transcribe with OpenAI",
+      "usarOpenaiAyuda": "Faster, but your audio is sent to OpenAI. Off: everything is transcribed on your computer.",
+      "siNoHayLocal": "Use OpenAI only if Whisper is not installed",
+      "siNoHayLocalAyuda": "If Whisper is on your computer, Whisper is always used."
+    },
+    "mostrarClave": "Show or hide the key"
+  },
+  "nuevo": {
+    "titulo": "New video",
+    "subtitulo": "Upload your footage. I'll cut the silences, add captions and show you 3 styles.",
+    "soltar": "Drag your clips here",
+    "soltarActivo": "Drop to add",
+    "o": "or",
+    "elegir": "Choose files",
+    "formatos": "MP4, MOV or WEBM · you can upload several clips and reorder them",
+    "clips": "Clips",
+    "ordenAyuda": "They're joined in this order. Drag to reorder.",
+    "quitar": "Remove",
+    "subiendo": "Uploading {pct}%",
+    "subido": "Done",
+    "errorSubida": "Upload failed",
+    "nombre": "Project name",
+    "nombrePlaceholder": "My reel",
+    "guion": "Script",
+    "guionOpcional": "optional",
+    "guionAyuda": "Paste it and captions come out typo-free, and I'll remove repeated takes more accurately.",
+    "guionPlaceholder": "Paste what you say in the video…",
+    "empezar": "Edit video",
+    "esperaSubida": "Waiting for uploads to finish…",
+    "formatoNoValido": "{nombre} isn't a video I can open.",
+    "como": [
+      [
+        "Upload",
+        "One or more clips, straight from your camera."
+      ],
+      [
+        "Pick a style",
+        "I'll show you 3 ready-made versions."
+      ],
+      [
+        "Tweak",
+        "Type or say “zoom in at 12”."
+      ]
+    ]
+  },
+  "procesando": {
+    "titulo": "Preparing your reel",
+    "subtitulo": "You can leave this tab open and do something else.",
+    "pasos": [
+      "Transcribing",
+      "Removing silences",
+      "Creating 3 styles",
+      "Previews"
+    ],
+    "quedan": "About {tiempo} left",
+    "calculando": "Estimating time left…",
+    "casi": "Almost there",
+    "error": "Something went wrong while preparing the video",
+    "reintentar": "Try again",
+    "paso": "Step {n} of {total}",
+    "vistaPrevia": "Preview · {estilo}"
+  },
+  "estilos": {
+    "titulo": "Pick your style",
+    "subtitulo": "It is your video edited 3 ways. Hover to hear it; you can change any detail later.",
+    "nombres": {
+      "limpio": "Clean",
+      "viral": "Viral",
+      "animado": "Animated"
+    },
+    "descripciones": {
+      "limpio": "Two-word captions, gentle zooms and calm music.",
+      "viral": "Strong hook, flashes, giant words and more sound effects.",
+      "animado": "Animated scenes behind you or on a card while you talk."
+    },
+    "elegir": "Use this style",
+    "variarPoco": "Vary a little",
+    "variarMucho": "Vary a lot",
+    "variando": "Varying…",
+    "variarNoDisponible": "The engine can't vary styles yet.",
+    "sinPrevia": "No preview",
+    "sonido": "Sound",
+    "silencio": "Mute",
+    "eventos": "{n} effects",
+    "recomendado": "Fits your pace",
+    "incluye": {
+      "limpio": [
+        "2-word captions",
+        "Gentle zoom on each sentence",
+        "Calm music"
+      ],
+      "viral": [
+        "Hook from the first second",
+        "Giant word, flash and cuts",
+        "Sound effects"
+      ],
+      "animado": [
+        "Drawn scenes that follow you",
+        "Karaoke captions",
+        "Ambient music"
+      ]
+    }
+  },
+  "editor": {
+    "exportar": "Export",
+    "exportando": "Exporting {pct}%",
+    "descargar": "Download MP4",
+    "exportado": "Your reel is ready",
+    "exportadoAyuda": "1080 × 1920 · loudness at −14 LUFS, ready for Instagram, TikTok and Shorts.",
+    "deshacer": "Undo",
+    "rehacer": "Redo",
+    "actualizando": "Updating preview…",
+    "chatTitulo": "Commands",
+    "chatAyuda": "Type or dictate what you want to change. Each command becomes an action you can undo.",
+    "ejemplos": [
+      "zoom in at second 3",
+      "cut from 10 to 12",
+      "turn the music down a bit",
+      "remove the last effect"
+    ],
+    "placeholder": "E.g. zoom in at second 12",
+    "insertarTiempo": "at {t} s",
+    "insertarTiempoAyuda": "Add the current time to the command",
+    "enviar": "Send",
+    "microfono": "Dictate a command",
+    "grabando": "Listening… tap to stop",
+    "transcribiendo": "Transcribing your voice…",
+    "sinMicro": "Can't access the microphone. Check your browser permissions.",
+    "pensando": "Thinking…",
+    "aplicando": "Applying…",
+    "deshecha": "Undone",
+    "error": "Couldn't apply: {mensaje}",
+    "lineaTiempo": "Timeline",
+    "pistas": {
+      "video": "Video",
+      "subtitulos": "Captions",
+      "efectos": "Effects",
+      "audio": "Audio"
+    },
+    "quitarEvento": "Remove",
+    "eventoSeleccionado": "{nombre} at {t} s",
+    "irA": "Go to {t} s",
+    "atajos": "Space: play · Ctrl+Z: undo · Ctrl+Shift+Z: redo · Delete: remove selected block",
+    "volumen": "Volume",
+    "reproducir": "Play",
+    "pausa": "Pause",
+    "actualizandoPct": "Updating preview… {pct}%",
+    "textoTiempo": "at second {t}",
+    "chatVacio": "Try one of the examples below, or press the mic and say it out loud.",
+    "leyenda": {
+      "zoom": "Zoom",
+      "efecto": "Effect",
+      "sfx": "Sound",
+      "escena": "Scene"
+    },
+    "atajoDeshacer": "Ctrl+Z",
+    "atajoRehacer": "Ctrl+Shift+Z"
+  },
+  "acciones": {
+    "zoom": "Zoom at {t} s",
+    "zoomRango": "Zoom from {desde} to {hasta} s",
+    "cortar": "Cut from {desde} to {hasta} s",
+    "volumen": "{pista} {signo}{db} dB",
+    "volumenRango": "{pista} {signo}{db} dB from {desde} to {hasta} s",
+    "efecto": "{nombre} at {t} s",
+    "sfx": "Sound “{sonido}” at {t} s",
+    "escena": "Scene “{escena}” at {t} s",
+    "subtitulos": "Captions {detalle}",
+    "subtitulosArriba": "higher",
+    "subtitulosAbajo": "lower",
+    "subtitulosCentro": "centered",
+    "subtitulosGrandes": "bigger",
+    "subtitulosPequenos": "smaller",
+    "subtitulosOcultos": "hidden",
+    "quitar": "Remove {nombre}",
+    "musica": "Music: {genero}",
+    "musicaNinguna": "No music",
+    "deshacer": "Undo",
+    "rehacer": "Redo",
+    "pistas": {
+      "musica": "Music",
+      "voz": "Voice",
+      "sfx": "Sounds"
+    },
+    "efectos": {
+      "flash": "Flash",
+      "whip": "Whip pan",
+      "palabra-gigante": "Giant word",
+      "gancho": "Hook",
+      "zoom": "Zoom",
+      "sfx": "Sound",
+      "escena": "Scene"
+    }
+  },
+  "biblioteca": {
+    "titulo": "Library",
+    "proyectos": "Your projects",
+    "sinProyectos": "No projects yet. Upload your first video and it'll show up here.",
+    "abrir": "Open",
+    "continuar": "Keep editing",
+    "exportado": "Exported",
+    "sinEstilo": "No style chosen",
+    "referencias": "References",
+    "referenciasAyuda": "Save videos or images you like, with a note on what you like about them. That way you won't forget.",
+    "anadir": "Add reference",
+    "nota": "Note",
+    "notaPlaceholder": "What do you like about it? (the pace, the captions, the color…)",
+    "sinReferencias": "You haven't saved any references yet.",
+    "borrar": "Delete",
+    "borrarSeguro": "Delete this reference?",
+    "guardada": "Reference saved",
+    "nuevo": "New video"
+  },
+  "ordenes": {
+    "vacio": "Type or say what you want to change.",
+    "aquiSinTiempo": "At what second? Give me a time, like “at 12”.",
+    "finalSinDuracion": "At what exact second does it end?",
+    "fuera": "The video is {dur} s long. At what second should I put it?",
+    "subtitulosQue": "What should I do with the captions: move them up, down or make them bigger?",
+    "nadaQueQuitar": "There are no effects to remove yet.",
+    "noEncuentro": "I can't find any {que}.",
+    "noEncuentroEn": "I can't find a {que} near {t} s.",
+    "volumenDeQue": "Volume of what: music, voice or sound effects?",
+    "volumenSubirBajar": "Turn it up or down?",
+    "cortarHastaDonde": "Cut up to what second?",
+    "cortarRango": "Which part should I cut? Give me a start and end, like “from {t} to …”.",
+    "cortarRangoSinT": "Which part should I cut? Give me a start and end, like “from 30 to 35”.",
+    "cuando": "At what second should I add the {que}?",
+    "queSonido": "Which sound? I have whoosh, hit and pop.",
+    "queEscena": "Which scene? For example: {lista}.",
+    "queEfecto": "Which effect? I can add a zoom, flash, whip pan, giant word, sound or scene.",
+    "noEntiendo": "I didn't get that. Try something like “zoom in at second 12”."
+  },
+  "servidor": {
+    "errores": {
+      "desconocido": "Something odd happened. Check the panel's terminal for details.",
+      "id_no_valido": "That ID isn't valid.",
+      "ruta_fuera": "That path can't be accessed.",
+      "no_encontrado": "Not found.",
+      "json_no_valido": "The request isn't valid.",
+      "demasiado_grande": "The file is too large.",
+      "subida_cortada": "The upload was interrupted. Try again.",
+      "subida_vacia": "The file is empty.",
+      "formato_no_valido": "That format isn't supported.",
+      "subida_no_valida": "The upload isn't valid.",
+      "subida_no_existe": "Can't find that uploaded clip. Upload it again.",
+      "sin_videos": "Upload at least one video.",
+      "demasiados_videos": "30 clips per project, max.",
+      "proyecto_no_existe": "That project doesn't exist.",
+      "estilo_no_valido": "That style doesn't exist.",
+      "variar_no_disponible": "The engine can't vary styles yet.",
+      "orden_no_valida": "I don't understand that command.",
+      "orden_fallida": "The engine couldn't apply the command.",
+      "nada_que_deshacer": "Nothing to undo.",
+      "nada_que_rehacer": "Nothing to redo.",
+      "previa_fallida": "Couldn't create the preview.",
+      "trabajo_en_curso": "A process is already running for this project.",
+      "trabajo_fallido": "The process failed. Check the panel's terminal to see why.",
+      "voz_fallida": "Couldn't transcribe your voice.",
+      "media_no_valida": "That file isn't valid.",
+      "clave_invalida": "That key doesn't look valid.",
+      "host_no_valido": "Open the panel from 127.0.0.1 or localhost.",
+      "falta_cabecera": "Request rejected.",
+      "metodo_no_valido": "Method not allowed.",
+      "elige_estilo_primero": "Pick a style first.",
+      "evento_no_existe": "That effect no longer exists.",
+      "rango_vacio": "That section is too short.",
+      "origen_no_permitido": "Request rejected: it didn't come from the panel.",
+      "aviso_no_valido": "That notice isn't valid.",
+      "mensaje_vacio": "Type something first.",
+      "mensaje_largo": "The message is too long.",
+      "ia_no_disponible": "AI generation isn't available in this install.",
+      "referencia_no_valida": "That reference isn't an image from your library.",
+      "falta_paso_anterior": "The image from step 1 needs to be ready first.",
+      "coste_alto": "This would cost about {coste} $ and your per-task limit is {limite} $.",
+      "sin_clave": "This service's key is missing. Add it in Settings.",
+      "sin_saldo": "The service account is out of credit.",
+      "parametros": "Check the form fields.",
+      "contenido": "The service rejected the content.",
+      "subidas_desactivadas": "Reference videos and audio are turned off (Settings).",
+      "limite": "The service is busy. Try again in a moment.",
+      "servidor": "The service failed. Try again.",
+      "url_no_valida": "That URL isn't valid.",
+      "modo_no_valido": "That mode doesn't exist.",
+      "idioma_no_valido": "That language isn't available.",
+      "demasiadas_conexiones": "Too many tabs or programs are connected to the panel. Close one and try again.",
+      "canal_no_autorizado": "That Claude Code channel is not allowed to talk to the panel.",
+      "ruta_no_valida": "That file path is not valid.",
+      "motor_no_valido": "That transcription option does not exist.",
+      "calidad_no_valida": "That transcription quality does not exist."
+    }
+  },
+  "claude": {
+    "destino": {
+      "reelkit": "ReelKit Studio",
+      "claude": "Claude Code"
+    },
+    "destinoAyuda": "Who gets your command",
+    "canalAyuda": "The channel lets Claude Code receive what you type here without using the API: it runs on your Claude Code session.",
+    "conectado": "Claude Code connected",
+    "noConectado": "Claude Code isn't connected",
+    "placeholder": "Ask Claude Code anything…",
+    "copiarOrden": "Copy command for Claude Code",
+    "sinCanal": "Claude Code isn't listening to this panel",
+    "sinRespuesta": "Claude Code didn't reply within 60 s",
+    "pistaDuda": "Ask Claude Code",
+    "pistaAyuda": "Copy the command and paste it into your Claude Code session: it'll run it with ReelKit Studio's tools and you'll see the changes here live.",
+    "pistaCanal": "Or open Claude Code with the ReelKit Studio channel to message it from here:",
+    "esperando": "Claude Code is on it…",
+    "hechoPorClaude": "Done from Claude Code",
+    "pedirselo": "Ask Claude Code",
+    "exportando": "Claude is exporting {pct}%",
+    "actualizandoPct": "Claude is updating the preview… {pct}%",
+    "cambioPlan": "Claude Code made {n} changes",
+    "cambioPlanUno": "Claude Code changed the video",
+    "abrioProyecto": "Claude Code is working on “{id}”",
+    "abrir": "Open",
+    "procesandoAlla": "Claude Code is processing it. You'll see progress here.",
+    "paraClaude": "To Claude Code",
+    "textoOrden": "Use ReelKit Studio (project {id}): {texto}"
+  },
+  "ia": {
+    "titulo": "Generate with AI",
+    "subtitulo": "Images and videos with APIMart, sound effects with ElevenLabs. It's optional and billed to your account: you'll see the cost before sending.",
+    "noDisponible": "ReelKit Studio's proveedores/ folder is missing. The rest of the editor works as usual.",
+    "simulado": "Simulated mode: nothing is sent and nothing is spent. Results are samples.",
+    "modoSimulado": "Simulated",
+    "sinClaveApimart": "Add your APIMart key to generate images and videos.",
+    "sinClaveEleven": "Add your ElevenLabs key to generate sounds.",
+    "irAjustes": "Go to Settings",
+    "saldo": "Balance",
+    "saldoAyuda": "Your APIMart account balance (click to refresh)",
+    "tipos": {
+      "imagen": "Image",
+      "video": "Video",
+      "sonido": "Sound"
+    },
+    "desde": "from {coste}",
+    "referencias": "Reference images (from your library)",
+    "sinReferencias": "Save photos to your Library to use them as references.",
+    "verPrompt": "View prompt",
+    "costeAprox": "Estimated cost",
+    "generar": "Generate",
+    "generarCoste": "Generate ({coste})",
+    "variasTareas": "{n} images will be created, one per variant.",
+    "dosPasos": "Two steps: first the image, then, if you like it, the video from it.",
+    "superaLimite": "Over your per-task limit ({limite}): I'll ask you to confirm.",
+    "costeAltoTitulo": "Are you sure?",
+    "costeAlto": "This would cost about {coste} and your per-task limit is {limite}.",
+    "generarIgual": "Generate anyway",
+    "enviada": "Sent. It'll show up below when it's ready.",
+    "tareas": "Your generations",
+    "tareasAyuda": "Saved in ReelKit Studio's biblioteca/ia folder. If you close the panel, they'll still be here when you're back.",
+    "sinTareas": "You haven't generated anything yet.",
+    "estados": {
+      "enviando": "Sending",
+      "en_cola": "Queued",
+      "procesando": "Generating",
+      "descargando": "Downloading",
+      "hecha": "Ready",
+      "fallida": "Failed"
+    },
+    "guardar": "Save to library",
+    "guardada": "Saved to your library",
+    "animar": "Step 2: animate",
+    "olvidar": "Remove from list",
+    "sfx": {
+      "nombre": "Sound effect",
+      "descripcion": "Describe a sound and ElevenLabs creates it. Repeat the same description and it comes from the cache at no cost.",
+      "que": "What sound",
+      "placeholder": "E.g. a wooden door creaking open slowly",
+      "duracion": "Duration (s)",
+      "automatica": "Auto",
+      "generar": "Generate sound",
+      "generando": "Generating…",
+      "deCache": "Pulled from the cache: no credits used.",
+      "coste": "Cost: about {creditos} ElevenLabs credits.",
+      "atribucion": "If you publish it on the free plan, put “{texto}” in the title."
+    }
+  },
+  "avisos": {
+    "titulo": "Heads up about this video",
+    "sin_voz": "I couldn't find any speech in this video, so I kept it whole: no silences removed and no captions. You can still cut it and add effects with commands.",
+    "sin_whisper": "Whisper isn't installed on your computer: I removed silences by volume and the reel has no captions. Install it (npm run doctor tells you how) to get captions."
+  }
+}

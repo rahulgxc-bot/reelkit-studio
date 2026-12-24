@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.key
+datos/
+salida/
+pruebas-locales/
+*.mp4
+*.mov
+*.wav
+*.mp3
+!sonido/muestras/*.wav
+!docs/media/*.mp4

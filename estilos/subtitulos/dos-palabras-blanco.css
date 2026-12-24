@@ -1,0 +1,9 @@
+/* Clases: .rk-sub (grupo), .rk-pal (palabra), .rk-pal.clave (palabra clave), .rk-pal.activa (la que suena).
+   Variables: --rk-acento (color de acento del estilo del reel), --rk-clave (color de las claves). */
+.rk-sub { gap: 0 24px; }
+.rk-pal {
+  font-family: 'RK Sans', sans-serif; font-weight: 900; font-size: 100px; line-height: 1.05; letter-spacing: -0.01em;
+  color: #fff; -webkit-text-stroke: 14px #000; paint-order: stroke fill;
+  text-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+}
+.rk-pal.clave { color: var(--rk-clave); }

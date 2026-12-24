@@ -1,0 +1,17 @@
+{
+  "id": "animado",
+  "nombre": "Animado",
+  "autor": "ReelKit",
+  "descripcion": "Escenas dibujadas en canvas detrás de la cara o en una tarjeta, en un estilo visual (papel, neón, tiza…). Para contar una historia.",
+  "acento": "#7FE3C2",
+  "subtitulos": { "estilo": "tres-palabras-karaoke" },
+  "zoom": { "cada": "frase", "escala": 1.06, "modo": "suave", "alternar": true, "minimo": 3 },
+  "punch": { "max": 0 },
+  "gancho": false,
+  "palabraGigante": { "max": 0 },
+  "whip": { "max": 0 },
+  "flash": false,
+  "escenas": { "cada": 8, "dur": 3.6, "modos": ["tarjeta", "completa", "fondo"], "estiloVisual": "papel", "max": 4 },
+  "sfx": { "gancho": false, "momentos": 4, "volumen": 0.25 },
+  "musica": { "genero": "ambient", "volumenDb": -17.5, "fundidoFinal": 2.2 }
+}

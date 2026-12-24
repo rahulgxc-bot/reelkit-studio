@@ -1,0 +1,521 @@
+{
+  "idioma": "es",
+  "app": {
+    "nombre": "ReelKit Studio",
+    "lema": "Editor de reels gratis y en local",
+    "modoPrueba": "Motor de prueba",
+    "modoPruebaAyuda": "El motor real todavía no está listo: los vídeos son de muestra.",
+    "nav": {
+      "nuevo": "Nuevo vídeo",
+      "biblioteca": "Biblioteca",
+      "ajustes": "Ajustes",
+      "ia": "Generar con IA"
+    },
+    "cargando": "Cargando…",
+    "volver": "Volver",
+    "cancelar": "Cancelar",
+    "guardar": "Guardar",
+    "copiar": "Copiar",
+    "copiado": "Copiado",
+    "cerrar": "Cerrar",
+    "reintentar": "Reintentar",
+    "errorRed": "No hay conexión con el panel. ¿Sigue abierto el servidor?"
+  },
+  "bienvenida": {
+    "pasos": [
+      "Tu equipo",
+      "Claves opcionales",
+      "Tus gustos"
+    ],
+    "titulo": "Tu editor de reels, gratis y en tu ordenador",
+    "subtitulo": "Antes de empezar compruebo que tienes lo necesario. Tarda unos segundos.",
+    "comprobando": "Comprobando tu equipo…",
+    "repetir": "Volver a comprobar",
+    "todoBien": "Todo listo para editar.",
+    "faltaAlgo": "Falta {n} cosa. Cópiate el comando y ejecútalo en una terminal.",
+    "faltanCosas": "Faltan {n} cosas. Cópiate los comandos y ejecútalos en una terminal.",
+    "opcional": "Opcional",
+    "arreglar": "Para arreglarlo:",
+    "seguir": "Seguir",
+    "seguirIgual": "Seguir de todos modos",
+    "claveDe": "Clave {i} de {n}",
+    "pegarClave": "Pega tu clave",
+    "guardada": "Guardada: {mascara}",
+    "cambiar": "Cambiar",
+    "borrar": "Quitar",
+    "ahoraNo": "Ahora no",
+    "guardarSeguir": "Guardar y seguir",
+    "dondeSeGuarda": "Se guarda solo en tu ordenador ({ruta}). Nunca se sube a ningún sitio.",
+    "conseguirla": "Dónde se consigue",
+    "claves": {
+      "openai": {
+        "nombre": "OpenAI",
+        "para": "Transcribir más rápido",
+        "texto": "Whisper transcribe gratis en tu ordenador. Si tu PC va lento, con una clave de OpenAI la transcripción va en segundos (cuesta céntimos por vídeo).",
+        "url": "https://platform.openai.com/api-keys"
+      },
+      "elevenlabs": {
+        "nombre": "ElevenLabs",
+        "para": "Efectos de sonido con IA",
+        "texto": "Genera efectos de sonido a medida (un golpe, una puerta, un aplauso). Sin clave se usan los sonidos que crea ReelKit Studio, que son libres.",
+        "aviso": "Con el plan gratis de ElevenLabs no puedes usar los sonidos en contenido comercial y tienes que atribuirlos.",
+        "url": "https://elevenlabs.io/app/settings/api-keys"
+      },
+      "apimart": {
+        "nombre": "APIMart",
+        "para": "Imágenes y vídeos con IA",
+        "texto": "Para generar imágenes y clips con IA dentro de tus reels. Pagas solo lo que generes, directamente a ellos.",
+        "url": "https://apimart.ai"
+      }
+    },
+    "gustos": {
+      "titulo": "¿Cómo te gustan los vídeos?",
+      "subtitulo": "Lo uso para preparar los 3 estilos. Puedes cambiarlo cuando quieras.",
+      "ritmo": "Ritmo",
+      "ritmos": {
+        "tranquilo": "Tranquilo",
+        "medio": "Medio",
+        "rapido": "Rápido"
+      },
+      "ritmosAyuda": {
+        "tranquilo": "Pocos cortes, respira",
+        "medio": "Lo normal en reels",
+        "rapido": "Un cambio cada segundo"
+      },
+      "musica": "Música de fondo",
+      "musicaSi": "Sí",
+      "musicaNo": "Sin música",
+      "genero": "Tipo",
+      "generos": {
+        "lofi": "Lo-fi",
+        "electronica": "Electrónica",
+        "hiphop": "Hip hop",
+        "ambiente": "Ambiente",
+        "piano": "Piano",
+        "acustica": "Acústica"
+      },
+      "subtitulos": "Tamaño de subtítulos",
+      "tamanos": {
+        "pequeno": "Pequeño",
+        "mediano": "Mediano",
+        "grande": "Grande"
+      },
+      "ejemplo": "ASÍ | QUEDAN",
+      "vozNavegador": "Dictado del navegador",
+      "vozNavegadorAyuda": "Más rápido, pero tu voz pasa por el servicio de tu navegador. Por defecto se usa Whisper en tu ordenador.",
+      "terminar": "Empezar a editar",
+      "idioma": "Idioma del panel",
+      "idiomaAuto": "Automático",
+      "subidas": "Vídeos y audios de referencia para la IA",
+      "subidasModos": {
+        "desactivado": "Desactivado",
+        "http": "Mi receptor"
+      },
+      "subidasAyuda": {
+        "desactivado": "Las imágenes de referencia funcionan igual. Los vídeos y audios necesitan una URL pública, así que no se envían.",
+        "apimart": "Se suben a APIMart y quedan públicos durante 3 días. Solo cuando tú generas algo con ellos.",
+        "http": "Se suben a tu propio servidor (recibe el archivo y devuelve { url })."
+      },
+      "subidasToken": "Token (opcional)",
+      "subidasGuardadas": "Guardado",
+      "whisper": "Transcripción en tu ordenador",
+      "whisperCalidades": {
+        "rapida": "Rápida",
+        "equilibrada": "Equilibrada",
+        "maxima": "Máxima"
+      },
+      "whisperAyuda": {
+        "rapida": "El doble de rápida. Puede fallar alguna palabra rara",
+        "equilibrada": "Recomendada: igual de fiable y más rápida",
+        "maxima": "Prueba más alternativas por palabra. Tarda un 30 % más"
+      }
+    },
+    "clavesTitulo": "Claves opcionales",
+    "clavesSubtitulo": "ReelKit Studio funciona sin ninguna. Añádelas solo si quieres transcribir más rápido o usar IA.",
+    "whisper": {
+      "usarOpenai": "Transcribir con OpenAI",
+      "usarOpenaiAyuda": "Más rápido, pero tu audio se envía a OpenAI. Apagado, todo se transcribe en tu ordenador.",
+      "siNoHayLocal": "Usar OpenAI solo si no tengo Whisper instalado",
+      "siNoHayLocalAyuda": "Si Whisper está en tu ordenador, se usa siempre Whisper."
+    },
+    "mostrarClave": "Mostrar u ocultar la clave"
+  },
+  "nuevo": {
+    "titulo": "Nuevo vídeo",
+    "subtitulo": "Sube lo que has grabado. Quito los silencios, pongo subtítulos y te enseño 3 estilos.",
+    "soltar": "Arrastra aquí tus clips",
+    "soltarActivo": "Suelta para añadir",
+    "o": "o",
+    "elegir": "Elegir archivos",
+    "formatos": "MP4, MOV o WEBM · puedes subir varios clips y ordenarlos",
+    "clips": "Clips",
+    "ordenAyuda": "Se montan en este orden. Arrastra para cambiarlo.",
+    "quitar": "Quitar",
+    "subiendo": "Subiendo {pct} %",
+    "subido": "Listo",
+    "errorSubida": "No se pudo subir",
+    "nombre": "Nombre del proyecto",
+    "nombrePlaceholder": "Mi reel",
+    "guion": "Guion",
+    "guionOpcional": "opcional",
+    "guionAyuda": "Si lo pegas, los subtítulos salen sin faltas y quito las tomas repetidas mejor.",
+    "guionPlaceholder": "Pega aquí lo que dices en el vídeo…",
+    "empezar": "Editar vídeo",
+    "esperaSubida": "Esperando a que terminen las subidas…",
+    "formatoNoValido": "{nombre} no es un vídeo que pueda abrir.",
+    "como": [
+      [
+        "Sube",
+        "Uno o varios clips, tal cual los grabaste."
+      ],
+      [
+        "Elige estilo",
+        "Te enseño 3 versiones ya montadas."
+      ],
+      [
+        "Retoca",
+        "Escribe o di «en el 12 pon un zoom»."
+      ]
+    ]
+  },
+  "procesando": {
+    "titulo": "Preparando tu reel",
+    "subtitulo": "Puedes dejar esta pestaña abierta y hacer otra cosa.",
+    "pasos": [
+      "Transcribiendo",
+      "Quitando silencios",
+      "Creando 3 estilos",
+      "Vistas previas"
+    ],
+    "quedan": "Quedan unos {tiempo}",
+    "calculando": "Calculando cuánto falta…",
+    "casi": "Casi está",
+    "error": "Algo ha fallado al preparar el vídeo",
+    "reintentar": "Volver a intentarlo",
+    "paso": "Paso {n} de {total}",
+    "vistaPrevia": "Vista previa · {estilo}"
+  },
+  "estilos": {
+    "titulo": "Elige tu estilo",
+    "subtitulo": "Es tu vídeo montado de 3 formas. Pasa el ratón por encima para oírlo; después podrás cambiar cualquier detalle.",
+    "nombres": {
+      "limpio": "Limpio",
+      "viral": "Viral",
+      "animado": "Animado"
+    },
+    "descripciones": {
+      "limpio": "Subtítulos de dos palabras, zooms suaves y música tranquila.",
+      "viral": "Gancho fuerte, flashes, palabras gigantes y más sonidos.",
+      "animado": "Escenas animadas detrás o en tarjeta mientras hablas."
+    },
+    "elegir": "Elegir este estilo",
+    "variarPoco": "Variar un poco",
+    "variarMucho": "Variar mucho",
+    "variando": "Variando…",
+    "variarNoDisponible": "El motor todavía no sabe variar estilos.",
+    "sinPrevia": "Sin vista previa",
+    "sonido": "Sonido",
+    "silencio": "Silencio",
+    "eventos": "{n} efectos",
+    "recomendado": "Va con tu ritmo",
+    "incluye": {
+      "limpio": [
+        "Subtítulos de 2 palabras",
+        "Zooms suaves en cada frase",
+        "Música tranquila"
+      ],
+      "viral": [
+        "Gancho desde el primer segundo",
+        "Palabra gigante, flash y cortes",
+        "Efectos de sonido"
+      ],
+      "animado": [
+        "Escenas dibujadas que acompañan",
+        "Subtítulos tipo karaoke",
+        "Música ambiente"
+      ]
+    }
+  },
+  "editor": {
+    "exportar": "Exportar",
+    "exportando": "Exportando {pct} %",
+    "descargar": "Descargar MP4",
+    "exportado": "Tu reel está listo",
+    "exportadoAyuda": "1080 × 1920 · volumen a −14 LUFS, listo para Instagram, TikTok y Shorts.",
+    "deshacer": "Deshacer",
+    "rehacer": "Rehacer",
+    "actualizando": "Actualizando vista previa…",
+    "chatTitulo": "Órdenes",
+    "chatAyuda": "Escribe o dicta lo que quieres cambiar. Cada orden queda como una acción que puedes deshacer.",
+    "ejemplos": [
+      "en el segundo 3 pon un zoom",
+      "corta del 10 al 12",
+      "baja un poco la música",
+      "quita el último efecto"
+    ],
+    "placeholder": "Ej.: en el segundo 12 pon un zoom",
+    "insertarTiempo": "en el {t} s",
+    "insertarTiempoAyuda": "Añadir el tiempo actual a la orden",
+    "enviar": "Enviar",
+    "microfono": "Dictar una orden",
+    "grabando": "Escuchando… pulsa para parar",
+    "transcribiendo": "Transcribiendo tu voz…",
+    "sinMicro": "No puedo usar el micrófono. Revisa los permisos del navegador.",
+    "pensando": "Entendiendo…",
+    "aplicando": "Aplicando…",
+    "deshecha": "Deshecha",
+    "error": "No se pudo aplicar: {mensaje}",
+    "lineaTiempo": "Línea de tiempo",
+    "pistas": {
+      "video": "Vídeo",
+      "subtitulos": "Subtítulos",
+      "efectos": "Efectos",
+      "audio": "Audio"
+    },
+    "quitarEvento": "Quitar",
+    "eventoSeleccionado": "{nombre} en {t} s",
+    "irA": "Ir a {t} s",
+    "atajos": "Espacio: reproducir · Ctrl+Z: deshacer · Ctrl+Mayús+Z: rehacer · Supr: quitar el bloque elegido",
+    "volumen": "Volumen",
+    "reproducir": "Reproducir",
+    "pausa": "Pausa",
+    "actualizandoPct": "Actualizando vista previa… {pct} %",
+    "textoTiempo": "en el segundo {t}",
+    "chatVacio": "Prueba con un ejemplo de abajo, o pulsa el micrófono y dilo en voz alta.",
+    "leyenda": {
+      "zoom": "Zoom",
+      "efecto": "Efecto",
+      "sfx": "Sonido",
+      "escena": "Escena"
+    },
+    "atajoDeshacer": "Ctrl+Z",
+    "atajoRehacer": "Ctrl+Mayús+Z"
+  },
+  "acciones": {
+    "zoom": "Zoom en {t} s",
+    "zoomRango": "Zoom del {desde} al {hasta} s",
+    "cortar": "Corte del {desde} al {hasta} s",
+    "volumen": "{pista} {signo}{db} dB",
+    "volumenRango": "{pista} {signo}{db} dB del {desde} al {hasta} s",
+    "efecto": "{nombre} en {t} s",
+    "sfx": "Sonido «{sonido}» en {t} s",
+    "escena": "Escena «{escena}» en {t} s",
+    "subtitulos": "Subtítulos {detalle}",
+    "subtitulosArriba": "más arriba",
+    "subtitulosAbajo": "más abajo",
+    "subtitulosCentro": "en el centro",
+    "subtitulosGrandes": "más grandes",
+    "subtitulosPequenos": "más pequeños",
+    "subtitulosOcultos": "ocultos",
+    "quitar": "Quitar {nombre}",
+    "musica": "Música: {genero}",
+    "musicaNinguna": "Sin música",
+    "deshacer": "Deshacer",
+    "rehacer": "Rehacer",
+    "pistas": {
+      "musica": "Música",
+      "voz": "Voz",
+      "sfx": "Sonidos"
+    },
+    "efectos": {
+      "flash": "Flash",
+      "whip": "Barrido",
+      "palabra-gigante": "Palabra gigante",
+      "gancho": "Gancho",
+      "zoom": "Zoom",
+      "sfx": "Sonido",
+      "escena": "Escena"
+    }
+  },
+  "biblioteca": {
+    "titulo": "Biblioteca",
+    "proyectos": "Tus proyectos",
+    "sinProyectos": "Aún no tienes proyectos. Sube tu primer vídeo y aparecerá aquí.",
+    "abrir": "Abrir",
+    "continuar": "Seguir editando",
+    "exportado": "Exportado",
+    "sinEstilo": "Sin estilo elegido",
+    "referencias": "Referencias",
+    "referenciasAyuda": "Guarda vídeos o imágenes que te gustan, con una nota de qué te gusta de ellos. Así no se te olvida.",
+    "anadir": "Añadir referencia",
+    "nota": "Nota",
+    "notaPlaceholder": "¿Qué te gusta de esto? (el ritmo, los subtítulos, el color…)",
+    "sinReferencias": "Todavía no has guardado referencias.",
+    "borrar": "Borrar",
+    "borrarSeguro": "¿Borrar esta referencia?",
+    "guardada": "Referencia guardada",
+    "nuevo": "Nuevo vídeo"
+  },
+  "ordenes": {
+    "vacio": "Escribe o di lo que quieres cambiar.",
+    "aquiSinTiempo": "¿En qué segundo? Dime un tiempo, por ejemplo «en el 12».",
+    "finalSinDuracion": "¿En qué segundo exacto es el final?",
+    "fuera": "El vídeo dura {dur} s. ¿En qué segundo lo pongo?",
+    "subtitulosQue": "¿Qué hago con los subtítulos: más arriba, más abajo o más grandes?",
+    "nadaQueQuitar": "No hay efectos que quitar todavía.",
+    "noEncuentro": "No encuentro ningún {que}.",
+    "noEncuentroEn": "No encuentro un {que} cerca del {t} s.",
+    "volumenDeQue": "¿El volumen de qué: música, voz o efectos de sonido?",
+    "volumenSubirBajar": "¿Lo subo o lo bajo?",
+    "cortarHastaDonde": "¿Hasta qué segundo corto?",
+    "cortarRango": "¿Qué trozo corto? Dime de dónde a dónde, por ejemplo «del {t} al …».",
+    "cortarRangoSinT": "¿Qué trozo corto? Dime de dónde a dónde, por ejemplo «del 30 al 35».",
+    "cuando": "¿En qué segundo pongo el {que}?",
+    "queSonido": "¿Qué sonido? Tengo whoosh, golpe y pop.",
+    "queEscena": "¿Qué escena? Por ejemplo: {lista}.",
+    "queEfecto": "¿Qué efecto? Puedo poner zoom, flash, barrido, palabra gigante, sonido o escena.",
+    "noEntiendo": "No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom»."
+  },
+  "servidor": {
+    "errores": {
+      "desconocido": "Ha pasado algo raro. Mira la terminal del panel para más detalles.",
+      "id_no_valido": "Ese identificador no es válido.",
+      "ruta_fuera": "No se puede acceder a esa ruta.",
+      "no_encontrado": "No lo encuentro.",
+      "json_no_valido": "La petición no es válida.",
+      "demasiado_grande": "El archivo es demasiado grande.",
+      "subida_cortada": "La subida se ha cortado. Vuelve a intentarlo.",
+      "subida_vacia": "El archivo está vacío.",
+      "formato_no_valido": "Ese formato no se puede usar.",
+      "subida_no_valida": "La subida no es válida.",
+      "subida_no_existe": "No encuentro ese clip subido. Vuelve a subirlo.",
+      "sin_videos": "Sube al menos un vídeo.",
+      "demasiados_videos": "Como mucho 30 clips por proyecto.",
+      "proyecto_no_existe": "Ese proyecto no existe.",
+      "estilo_no_valido": "Ese estilo no existe.",
+      "variar_no_disponible": "El motor todavía no sabe variar estilos.",
+      "orden_no_valida": "No entiendo esa orden.",
+      "orden_fallida": "El motor no ha podido aplicar la orden.",
+      "nada_que_deshacer": "No hay nada que deshacer.",
+      "nada_que_rehacer": "No hay nada que rehacer.",
+      "previa_fallida": "No se pudo crear la vista previa.",
+      "trabajo_en_curso": "Ya hay un proceso en marcha para este proyecto.",
+      "trabajo_fallido": "El proceso ha fallado. Mira la terminal del panel para ver el motivo.",
+      "voz_fallida": "No he podido transcribir tu voz.",
+      "media_no_valida": "Ese archivo no es válido.",
+      "clave_invalida": "Esa clave no parece válida.",
+      "host_no_valido": "Abre el panel desde 127.0.0.1 o localhost.",
+      "falta_cabecera": "Petición rechazada.",
+      "metodo_no_valido": "Método no permitido.",
+      "elige_estilo_primero": "Primero elige un estilo.",
+      "evento_no_existe": "Ese efecto ya no existe.",
+      "rango_vacio": "Ese trozo es demasiado corto.",
+      "origen_no_permitido": "Petición rechazada: no viene del panel.",
+      "aviso_no_valido": "Ese aviso no es válido.",
+      "mensaje_vacio": "Escribe algo primero.",
+      "mensaje_largo": "El mensaje es demasiado largo.",
+      "ia_no_disponible": "La generación con IA no está disponible en esta instalación.",
+      "referencia_no_valida": "Esa referencia no es una imagen de tu biblioteca.",
+      "falta_paso_anterior": "Primero tiene que estar lista la imagen del paso 1.",
+      "coste_alto": "Esto costaría unos {coste} $ y tu límite por tarea es {limite} $.",
+      "sin_clave": "Falta la clave de este servicio. Añádela en Ajustes.",
+      "sin_saldo": "No queda saldo en la cuenta del servicio.",
+      "parametros": "Revisa los datos del formulario.",
+      "contenido": "El servicio ha rechazado el contenido.",
+      "subidas_desactivadas": "Los vídeos y audios de referencia están desactivados (Ajustes).",
+      "limite": "El servicio está saturado. Prueba en un momento.",
+      "servidor": "El servicio ha fallado. Prueba otra vez.",
+      "url_no_valida": "Esa URL no es válida.",
+      "modo_no_valido": "Ese modo no existe.",
+      "idioma_no_valido": "Ese idioma no está disponible.",
+      "demasiadas_conexiones": "Hay demasiadas pestañas o programas conectados al panel. Cierra alguna y vuelve a intentarlo.",
+      "canal_no_autorizado": "Ese canal de Claude Code no está autorizado para hablar con el panel.",
+      "ruta_no_valida": "Esa ruta de archivo no es válida.",
+      "motor_no_valido": "Esa forma de transcribir no existe.",
+      "calidad_no_valida": "Esa calidad de transcripción no existe."
+    }
+  },
+  "claude": {
+    "destino": {
+      "reelkit": "ReelKit Studio",
+      "claude": "Claude Code"
+    },
+    "destinoAyuda": "A quién le mandas la orden",
+    "canalAyuda": "El canal deja que Claude Code reciba lo que escribes aquí sin gastar API: usa tu sesión de Claude Code.",
+    "conectado": "Claude Code conectado",
+    "noConectado": "Claude Code no está conectado",
+    "placeholder": "Pídele a Claude Code lo que quieras…",
+    "copiarOrden": "Copiar orden para Claude Code",
+    "sinCanal": "Claude Code no está escuchando este panel",
+    "sinRespuesta": "Claude Code no ha contestado en 60 s",
+    "pistaDuda": "Pídeselo a Claude Code",
+    "pistaAyuda": "Copia la orden y pégala en tu sesión de Claude Code: la hará con las herramientas de ReelKit Studio y verás los cambios aquí en directo.",
+    "pistaCanal": "O abre Claude Code con el canal de ReelKit Studio para escribirle desde aquí:",
+    "esperando": "Claude Code está en ello…",
+    "hechoPorClaude": "Hecho desde Claude Code",
+    "pedirselo": "Pedírselo a Claude Code",
+    "exportando": "Claude exporta {pct} %",
+    "actualizandoPct": "Claude actualiza la vista previa… {pct} %",
+    "cambioPlan": "Claude Code ha aplicado {n} cambios",
+    "cambioPlanUno": "Claude Code ha cambiado el vídeo",
+    "abrioProyecto": "Claude Code está trabajando en «{id}»",
+    "abrir": "Abrir",
+    "procesandoAlla": "Lo está procesando Claude Code. Verás el avance aquí.",
+    "paraClaude": "Para Claude Code",
+    "textoOrden": "Usa ReelKit Studio (proyecto {id}): {texto}"
+  },
+  "ia": {
+    "titulo": "Generar con IA",
+    "subtitulo": "Imágenes y vídeos con APIMart y efectos de sonido con ElevenLabs. Es opcional y se paga con tu cuenta: antes de enviar ves lo que cuesta.",
+    "noDisponible": "Falta la carpeta proveedores/ de ReelKit Studio. El resto del editor funciona igual.",
+    "simulado": "Modo simulado: no se conecta a nadie ni gasta nada. Los resultados son de muestra.",
+    "modoSimulado": "Simulado",
+    "sinClaveApimart": "Para generar imágenes y vídeos añade tu clave de APIMart.",
+    "sinClaveEleven": "Para generar sonidos añade tu clave de ElevenLabs.",
+    "irAjustes": "Ir a Ajustes",
+    "saldo": "Saldo",
+    "saldoAyuda": "Saldo de tu cuenta de APIMart (pulsa para actualizar)",
+    "tipos": {
+      "imagen": "Imagen",
+      "video": "Vídeo",
+      "sonido": "Sonido"
+    },
+    "desde": "desde {coste}",
+    "referencias": "Imágenes de referencia (de tu biblioteca)",
+    "sinReferencias": "Guarda fotos en la Biblioteca para usarlas como referencia.",
+    "verPrompt": "Ver el prompt",
+    "costeAprox": "Coste aproximado",
+    "generar": "Generar",
+    "generarCoste": "Generar ({coste})",
+    "variasTareas": "Se crean {n} imágenes, una por variante.",
+    "dosPasos": "Va en dos pasos: primero la imagen y, si te gusta, el vídeo desde ella.",
+    "superaLimite": "Pasa de tu límite por tarea ({limite}): te pediré confirmación.",
+    "costeAltoTitulo": "¿Seguro?",
+    "costeAlto": "Esto costaría unos {coste} y tu límite por tarea es {limite}.",
+    "generarIgual": "Generar igualmente",
+    "enviada": "Enviado. Lo verás abajo cuando esté.",
+    "tareas": "Tus generaciones",
+    "tareasAyuda": "Se guardan en la carpeta biblioteca/ia de ReelKit Studio. Si cierras el panel, siguen al volver.",
+    "sinTareas": "Todavía no has generado nada.",
+    "estados": {
+      "enviando": "Enviando",
+      "en_cola": "En cola",
+      "procesando": "Generando",
+      "descargando": "Descargando",
+      "hecha": "Lista",
+      "fallida": "Ha fallado"
+    },
+    "guardar": "Guardar en la biblioteca",
+    "guardada": "Guardado en tu biblioteca",
+    "animar": "Paso 2: animar",
+    "olvidar": "Quitar de la lista",
+    "sfx": {
+      "nombre": "Efecto de sonido",
+      "descripcion": "Describe un sonido y ElevenLabs lo crea. Si repites la misma descripción, sale de la caché y no gasta.",
+      "que": "Qué sonido",
+      "placeholder": "Ej.: puerta de madera que cruje al abrirse despacio",
+      "duracion": "Duración (s)",
+      "automatica": "Automática",
+      "generar": "Generar sonido",
+      "generando": "Generando…",
+      "deCache": "Sacado de la caché: no ha gastado créditos.",
+      "coste": "Coste: unos {creditos} créditos de ElevenLabs.",
+      "atribucion": "Si lo publicas con el plan gratis, pon «{texto}» en el título."
+    }
+  },
+  "avisos": {
+    "titulo": "Ojo con este vídeo",
+    "sin_voz": "No he encontrado voz en el vídeo: lo dejo entero, sin quitar silencios ni poner subtítulos. Puedes cortar y añadir efectos con órdenes.",
+    "sin_whisper": "No hay Whisper en tu ordenador: he quitado los silencios por volumen y el reel sale sin subtítulos. Instálalo (npm run doctor te dice cómo) para tener subtítulos."
+  }
+}

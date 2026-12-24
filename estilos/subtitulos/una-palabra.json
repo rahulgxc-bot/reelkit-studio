@@ -1,0 +1,11 @@
+{
+  "id": "una-palabra",
+  "nombre": "Una palabra",
+  "autor": "ReelKit",
+  "descripcion": "Una sola palabra cada vez, enorme, en blanco con contorno negro grueso. Cada una entra con un golpe y las palabras clave salen en color. Para ritmo muy rápido.",
+  "palabrasMax": 1,
+  "maxCaracteres": 12,
+  "mayusculas": true,
+  "animacion": "pop",
+  "colorClave": "acento"
+}

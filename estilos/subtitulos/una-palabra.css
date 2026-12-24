@@ -1,0 +1,9 @@
+/* Una palabra cada vez: grande, gruesa y con contorno. La clave va en color (--rk-clave). */
+.rk-sub { gap: 0; }
+.rk-pal {
+  font-family: 'RK Sans', sans-serif; font-weight: 900; font-size: 124px; line-height: 1; letter-spacing: -0.025em;
+  color: #fff; -webkit-text-stroke: 17px #000; paint-order: stroke fill;
+  text-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  transform-origin: 50% 75%;
+}
+.rk-pal.clave { color: var(--rk-clave); }

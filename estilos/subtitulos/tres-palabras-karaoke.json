@@ -1,0 +1,12 @@
+{
+  "id": "tres-palabras-karaoke",
+  "nombre": "Karaoke, tres palabras",
+  "autor": "ReelKit",
+  "descripcion": "Hasta 3 palabras en blanco con contorno; cada palabra se pinta de color mientras suena, como un karaoke.",
+  "palabrasMax": 3,
+  "maxCaracteres": 22,
+  "mayusculas": true,
+  "animacion": "karaoke",
+  "colorClave": "acento",
+  "colorActiva": "acento"
+}

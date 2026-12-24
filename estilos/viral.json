@@ -1,0 +1,17 @@
+{
+  "id": "viral",
+  "nombre": "Viral",
+  "autor": "ReelKit",
+  "descripcion": "Gancho de pecho al empezar, cortes rápidos de encuadre, flash, palabra gigante y efectos de sonido en los momentos clave.",
+  "acento": "#FFE234",
+  "subtitulos": { "estilo": "pop-viral" },
+  "zoom": { "cada": "grupo", "escala": 1.12, "modo": "corte", "alternar": true, "minimo": 1.1 },
+  "punch": { "max": 4, "escala": 1.22, "separacion": 4 },
+  "gancho": { "palabrasMin": 3, "palabrasMax": 5, "escalaInicial": 1.35 },
+  "palabraGigante": { "max": 2, "fondo": "acento" },
+  "whip": { "max": 1 },
+  "flash": true,
+  "escenas": { "cada": 0 },
+  "sfx": { "gancho": true, "momentos": 8, "volumen": 0.3 },
+  "musica": { "genero": "house-suave", "volumenDb": -17.5, "fundidoFinal": 1.8 }
+}
