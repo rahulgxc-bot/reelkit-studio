@@ -2,7 +2,7 @@
 
 20 tasks for first-time contributors. Each one touches one or two files and should take **less than an hour** for someone who has done the 5-minute setup in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-How to publish them: create each issue with its title and body as written, labels `good first issue` + the label in brackets, and pin #1, #6 and #11. When someone comments "I'll take it", assign it to them (see [TRIAGE.md](TRIAGE.md)).
+**These are open as issues:** https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue (pick one there and comment). #5 (English) and #20 (Space to play) are already done; #9 now extends the existing test in `panel/pruebas/i18n.test.mjs`.
 
 Common "done when" for every issue, add it at the end of each body:
 

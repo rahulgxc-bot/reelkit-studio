@@ -83,7 +83,7 @@ Scenes are animated drawings (growth chart, calendar, steps…) that work in all
 - **Sound effects and music genres**: they are synthesized in `sonido/sfx.mjs` (`SFX`) and `sonido/musica.mjs` (`GENEROS`). No samples or third-party audio files, ever.
 - **Reel styles**: `estilos/limpio.json`, `viral.json` and `animado.json` decide how often to zoom, which effects to use and which music.
 
-Ready-to-pick tasks, each under an hour: [docs/ISSUES_INICIALES.md](docs/ISSUES_INICIALES.md).
+Ready-to-pick tasks, each under an hour: [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
 
 ## Rules for every PR
 

@@ -98,7 +98,7 @@ reelkit render <id>
 
 **¿Qué necesito?** Windows 10/11, macOS o Linux, unos 2 GB libres y Chrome, Chromium o Edge. Con una tarjeta gráfica NVIDIA transcribe más rápido, pero no hace falta.
 
-**¿En qué idiomas?** Los subtítulos, en cualquier idioma que entienda Whisper. El panel de momento está en español; las traducciones al inglés, portugués, francés e italiano son [issues para empezar](docs/ISSUES_INICIALES.md).
+**¿En qué idiomas?** Los subtítulos, en cualquier idioma que entienda Whisper. El panel está en español e inglés y sigue el idioma del navegador; el portugués, el francés y el italiano son [issues para empezar](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
 
 **¿Cómo lo desinstalo?** Borra la carpeta `ReelKit` de tu usuario y el acceso directo.
 

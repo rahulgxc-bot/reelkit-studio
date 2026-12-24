@@ -98,7 +98,7 @@ reelkit render <id>
 
 **What do I need on my computer?** Windows 10/11, macOS or Linux, about 2 GB free, and Chrome, Chromium or Edge. An NVIDIA GPU makes transcription faster but is not required.
 
-**Which languages?** Captions work in any language Whisper supports. The panel is in Spanish for now; English, Portuguese, French and Italian translations are [good first issues](docs/ISSUES_INICIALES.md).
+**Which languages?** Captions work in any language Whisper supports. The panel is in English and Spanish and follows your browser language; Portuguese, French and Italian are [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
 
 **How do I uninstall it?** Delete the `ReelKit` folder in your user folder and the shortcut.
 
