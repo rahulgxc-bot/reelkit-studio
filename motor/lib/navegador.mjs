@@ -75,3 +75,10 @@ export const ARGS_CHROME = ['--disable-gpu', '--run-all-compositor-stages-before
   '--force-color-profile=srgb', '--font-render-hinting=none', '--disable-extensions',
   // sin red: la composición es local (file:// y data:). Si algo inyectado intentara mandar datos fuera, no llega.
   '--proxy-server=127.0.0.1:9', '--proxy-bypass-list=<-loopback>', '--disable-component-update', '--disable-domain-reliability', '--no-pings'];
+
+/**
+ * Para abrir composiciones solo para medirlas (las pruebas): sin --run-all-compositor-stages-before-draw ni
+ * --disable-frame-rate-limit. Juntas hacen que Chrome dibuje sin parar aunque no haya nada que dibujar (varios núcleos
+ * al 100 %, también sin pestañas); en un equipo de 4 núcleos con dos Chrome abiertos, las páginas dejan de cargar.
+ */
+export const ARGS_CHROME_MEDIR = ARGS_CHROME.filter((a) => a !== '--run-all-compositor-stages-before-draw' && a !== '--disable-frame-rate-limit');

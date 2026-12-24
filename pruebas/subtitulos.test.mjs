@@ -106,7 +106,7 @@ test('pop viral: la palabra que salta usa la escala que cabe (data-pop), no un 1
 
 // ---------- en el navegador: fotograma a fotograma a 30 fps ----------
 let navegador = null;
-try { navegador = await (await import('../motor/lib/render.mjs')).abrirNavegador(); } catch { navegador = null; }
+try { navegador = await (await import('../motor/lib/render.mjs')).abrirNavegador({ soloMedir: true }); } catch { navegador = null; }
 after(() => navegador?.close().catch(() => {})); // también si un filtro (--test-name-pattern) salta la última prueba
 
 // ancho de la tinta (lo que no es negro) de una imagen 1080x1920, sin el borde de 4 px
@@ -134,7 +134,7 @@ test('previa ligera y render final: la misma palabra sale del mismo ancho (±5 %
       const { html } = await componer({ plan: p, palabras: pal, dirComp: join(dir, 'c') });
       const page = await navegador.newPage();
       await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-      await page.goto(urlArchivo(html), { waitUntil: 'load' });
+      await page.goto(urlArchivo(html), { waitUntil: 'load', timeout: 120000 });
       await page.evaluate(() => window.__rk.listo());
       await page.evaluate(() => window.__rk.seek(1));
       const chrome = anchoTinta(Buffer.from(await page.screenshot({ type: 'png' })));
@@ -165,7 +165,7 @@ test('en el navegador, a 30 fps: un solo grupo a la vez, sin palabras pisadas ni
       const { html } = await componer({ plan: p, palabras: ps, dirComp: dir });
       const page = await navegador.newPage();
       await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-      await page.goto(urlArchivo(html), { waitUntil: 'load' });
+      await page.goto(urlArchivo(html), { waitUntil: 'load', timeout: 120000 });
       await page.evaluate(() => window.__rk.listo());
       const N = Math.round(p.duracion * 30);
       const fallos = await page.evaluate((N) => {

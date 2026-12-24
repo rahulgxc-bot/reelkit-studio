@@ -1,6 +1,6 @@
 // Gustos de la bienvenida (ritmo, música, tamaño de subtítulos) → plan, y órdenes de subtítulos con escala y visibles.
 // La primera parte no necesita nada; la última abre la composición en Chrome (si no hay, se salta).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -181,7 +181,8 @@ test('los dos renderizadores leen escala y visibles: CSS de la composición y AS
 
 // ---------- en el navegador: a escala mínima y máxima, arriba y abajo del todo, nada se sale del encuadre ----------
 let navegador = null;
-try { navegador = await (await import('../motor/lib/render.mjs')).abrirNavegador(); } catch { navegador = null; }
+try { navegador = await (await import('../motor/lib/render.mjs')).abrirNavegador({ soloMedir: true }); } catch { navegador = null; }
+after(() => navegador?.close().catch(() => {})); // también si un filtro (--test-name-pattern) salta la prueba
 
 test('en el navegador: subtítulos a ×0,6, ×1,18 y ×1,6, a cualquier altura, dentro del encuadre (6 estilos)', { skip: !navegador && 'no hay Chrome', timeout: 300000 }, async (t) => {
   t.after(() => navegador?.close().catch(() => {}));
@@ -198,7 +199,7 @@ test('en el navegador: subtítulos a ×0,6, ×1,18 y ×1,6, a cualquier altura, 
       const { html } = await componer({ plan: p, palabras: [...ps, { texto: 'imprescindiblemente', inicio: ps.at(-1).fin + 0.05, fin: ps.at(-1).fin + 0.45 }], dirComp: dir });
       const page = await navegador.newPage();
       await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
-      await page.goto(urlArchivo(html), { waitUntil: 'load' });
+      await page.goto(urlArchivo(html), { waitUntil: 'load', timeout: 120000 });
       await page.evaluate(() => window.__rk.listo());
       const mal = await page.evaluate((N) => {
         const out = [];

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { cpus } from 'node:os';
 import { ffmpegAsync, binFfmpeg, urlArchivo, log, r3 } from './util.mjs';
-import { buscarNavegador, ARGS_CHROME } from './navegador.mjs';
+import { buscarNavegador, ARGS_CHROME, ARGS_CHROME_MEDIR } from './navegador.mjs';
 
 /** Fotogramas del vídeo final (los tramos del base) a JPG. Devuelve { dir, n }. */
 export async function extraerFotogramas(base, tramos, dir, { ancho, alto, fps, calidad = 3 }) {
@@ -137,12 +137,15 @@ export async function renderizar({ html, base, tramos, duracion, audio, salida, 
   return { salida, fotogramas: N, ms: total, navegador: nav.origen };
 }
 
-/** Abre el navegador de render (chrome-headless-shell si lo hay). Se puede compartir entre varias capturas. */
-export async function abrirNavegador() {
+/**
+ * Abre el navegador de render (chrome-headless-shell si lo hay). Se puede compartir entre varias capturas.
+ * soloMedir: para abrir composiciones y medirlas, sin capturar vídeo (las pruebas): ver ARGS_CHROME_MEDIR.
+ */
+export async function abrirNavegador({ soloMedir = false } = {}) {
   const nav = buscarNavegador();
   if (!nav) throw new Error('No encuentro Chrome, Chromium ni Edge. Instala Google Chrome o pon su ruta en config.json ("chrome").');
   const { default: puppeteer } = await import('puppeteer-core');
-  const b = await puppeteer.launch({ executablePath: nav.ruta, headless: nav.rapido ? 'shell' : true, args: ARGS_CHROME, protocolTimeout: 600000 });
+  const b = await puppeteer.launch({ executablePath: nav.ruta, headless: nav.rapido ? 'shell' : true, args: soloMedir ? ARGS_CHROME_MEDIR : ARGS_CHROME, protocolTimeout: 600000 });
   b.__rk = nav;
   return b;
 }
