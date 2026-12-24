@@ -1,37 +1,37 @@
-# Proveedores de IA (opcionales)
+# AI providers (optional)
 
-ReelKit funciona entero sin esto. Si pones una clave en el panel (se guarda en `REELKIT_HOME/config.json`, nunca en el repo), se activan:
+ReelKit works fully without this. If you add a key in the panel (it is stored in `REELKIT_HOME/config.json`, never in the repo), these turn on:
 
-- **ElevenLabs** (`elevenlabs.mjs`): efectos de sonido a partir de un texto. Con caché, así que lo mismo no se paga dos veces. ⚠️ Con su plan gratis no se puede usar en contenido comercial y si lo publicas tienes que poner "elevenlabs.io" o "11.ai" en el título (`AVISO_LICENCIA`).
-- **APIMart** (`apimart.mjs` + `catalogo.mjs`): imágenes (Nano Banana Pro, Seedream 5.5, GPT Image) y vídeo (Seedance 2.5 con borrador barato, MAGI-2). Usa una cola que sobrevive a cerrar el panel (`REELKIT_HOME/tareas.json`).
-- **Recetas** (`recetas/`): generan prompts que funcionan (foto realista CTLT, casting de caras, hoja de personaje, vídeo con historia, b-roll animado).
-- **Revisión a ciegas** (`revision.mjs`): un modelo de visión describe la imagen sin ver la referencia y el código lo compara con los rasgos guardados. Un solo reintento.
+- **ElevenLabs** (`elevenlabs.mjs`): sound effects from a text prompt. Cached, so you never pay twice for the same thing. ⚠️ On the free plan it cannot be used in commercial content, and if you publish it you must put "elevenlabs.io" or "11.ai" in the title (`AVISO_LICENCIA`).
+- **APIMart** (`apimart.mjs` + `catalogo.mjs`): images (Nano Banana Pro, Seedream 5.5, GPT Image) and video (Seedance 2.5 with a cheap draft mode, MAGI-2). It uses a queue that survives closing the panel (`REELKIT_HOME/tareas.json`).
+- **Recipes** (`recetas/`): they build prompts that work (CTLT realistic photo, face casting, character sheet, story video, animated b-roll).
+- **Blind review** (`revision.mjs`): a vision model describes the image without seeing the reference, and the code compares it with the saved traits. One retry only.
 
-## Probado con dinero de verdad (22/12/2026)
+## Tested with real money (2026-12-22)
 
-| Qué | Modelo | Coste real | Tiempo |
+| What | Model | Real cost | Time |
 | --- | --- | --- | --- |
-| Efecto de sonido de 2 s | ElevenLabs `eleven_text_to_sound_v2` | 20 créditos (cabecera `character-cost`) | 2 s |
-| Efecto con duración automática | ElevenLabs | 50 créditos | 2 s |
-| Imagen 9:16 1K (`foto-realista`) | GPT Image 2 | 0,0085 $ | ~25 s en APIMart |
-| Imagen 9:16 2K (botón del panel) | GPT Image 2 | 0,015 $ | ~2 min con descarga |
-| Revisión a ciegas | gpt-6-luna (`/v1/responses`) | ~0,0002 $ | 7 s con URL, 36 s en base64 |
-| Revisión a ciegas | claude-sonnet-4-6 (`/v1/messages`) | ~0,006 $ | 11 s |
-| Vídeo 4 s 480p borrador, primer fotograma (`broll-animado`) | Seedance 2.5 | 0,38739 $ | 136 s |
+| 2 s sound effect | ElevenLabs `eleven_text_to_sound_v2` | 20 credits (`character-cost` header) | 2 s |
+| Effect with automatic duration | ElevenLabs | 50 credits | 2 s |
+| 9:16 1K image (`foto-realista`) | GPT Image 2 | $0.0085 | ~25 s on APIMart |
+| 9:16 2K image (panel button) | GPT Image 2 | $0.015 | ~2 min including download |
+| Blind review | gpt-6-luna (`/v1/responses`) | ~$0.0002 | 7 s with URL, 36 s with base64 |
+| Blind review | claude-sonnet-4-6 (`/v1/messages`) | ~$0.006 | 11 s |
+| 4 s 480p draft video, first frame (`broll-animado`) | Seedance 2.5 | $0.38739 | 136 s |
 
-- ElevenLabs cobra **10 créditos por segundo** (duración fijada) y **50** en automática: 4 veces menos de lo que dice su documentación (40 y 200). `generarSfxIADetalle` devuelve lo cobrado de verdad en `coste.creditosReales`.
-- La revisión sube primero la imagen a APIMart (se reutiliza para el vídeo) y solo usa base64 si la subida falla. Para no subirla: `"revision": { "subir": false }`.
-- Los precios del catálogo cuadran con lo cobrado (el vídeo cobra los segundos reales que salen, 4,04 s).
+- ElevenLabs charges **10 credits per second** (fixed duration) and **50** on automatic: 4 times less than its documentation says (40 and 200). `generarSfxIADetalle` returns what was really charged in `coste.creditosReales`.
+- The review first uploads the image to APIMart (it is reused for the video) and only falls back to base64 if the upload fails. To skip the upload: `"revision": { "subir": false }`.
+- Catalog prices match what was charged (video is billed for the real seconds produced, 4.04 s).
 
-## Probar sin gastar
+## Try it without spending
 
 ```bash
 REELKIT_SIMULADO=1 node --test "proveedores/*.test.mjs"
 ```
 
-`REELKIT_SIMULADO=1` imita APIMart y ElevenLabs sin red: devuelve PNG, MP4 y MP3 válidos. En el prompt puedes poner `[fallar]`, `[colgar]` o `[moderar]` para ver los casos raros.
+`REELKIT_SIMULADO=1` fakes APIMart and ElevenLabs with no network: it returns valid PNG, MP4 and MP3 files. Put `[fallar]`, `[colgar]` or `[moderar]` in the prompt to see the edge cases (fail, hang, moderation).
 
-## Ajustes opcionales en `config.json`
+## Optional settings in `config.json`
 
 ```json
 {
@@ -45,17 +45,17 @@ REELKIT_SIMULADO=1 node --test "proveedores/*.test.mjs"
 }
 ```
 
-`subidas.modo` sirve para los vídeos y audios de referencia, que necesitan una URL pública:
-- `"desactivado"`: es lo que viene por defecto.
-- `"apimart"`: los sube a APIMart, donde quedan públicos 3 días.
-- `"http"`: los manda a tu propio receptor, con `url` y `token`; tiene que responder `{ "url": "https://…" }`.
+`subidas.modo` is for reference videos and audio, which need a public URL:
+- `"desactivado"`: off. This is the default.
+- `"apimart"`: uploads them to APIMart, where they stay public for 3 days.
+- `"http"`: sends them to your own receiver, with `url` and `token`; it must answer `{ "url": "https://…" }`.
 
-Las imágenes se suben siempre a APIMart.
+Images are always uploaded to APIMart.
 
-## Añadir una receta
+## Add a recipe
 
-Copia `recetas/foto-realista.mjs`, cambia el `id` y escribe tu `construir(campos)`. Tiene que devolver `{ prompt, modeloRecomendado, parametros, costeAprox }`. El índice la carga sola y el panel la muestra. Añade un test en `recetas.test.mjs`.
+Copy `recetas/foto-realista.mjs`, change the `id` and write your `construir(campos)`. It must return `{ prompt, modeloRecomendado, parametros, costeAprox }`. The index loads it automatically and the panel shows it. Add a test in `recetas.test.mjs`.
 
-## Añadir un modelo
+## Add a model
 
-Copia una entrada de `catalogo.mjs`. Necesitas el `model` de la API, los campos con sus opciones y una función `precio(valores)` aproximada.
+Copy an entry from `catalogo.mjs`. You need the API `model`, the fields with their options and an approximate `precio(valores)` function.

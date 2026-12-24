@@ -3,8 +3,10 @@
 (function () {
   window.Escenas.escenas.comunidad = {
     nombre: 'Comunidad',
+    name: 'Community',
     autor: 'ReelKit',
     descripcion: 'Flor = tu comunidad o tu negocio; abejas = personas. Para seguidores, clientes, actividad, gente que llega (nuevos) o se va (bajas).',
+    description: 'Flower = your community or business; bees = people. For followers, customers, activity, people arriving (new) or leaving (churn).',
     params: { miembros: 7, nuevos: 0, bajas: 0, texto: '' },
     dibujar(api, t, p) {
       const { zona, pal, azar, ruido, ease, lerp, mix, tono } = api;

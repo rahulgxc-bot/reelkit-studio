@@ -24,7 +24,7 @@ export function carpetaCache() {
 
 /** [{ id, nombre, autor, dur, ancla }]: ancla = fracción del sonido que cae en el instante del efecto (0 empieza ahí, 1 acaba ahí). */
 export function listarSfx() {
-  return Object.entries(SFX).map(([id, s]) => ({ id, nombre: s.nombre, autor: s.autor || 'ReelKit', dur: s.dur, ancla: s.ancla }));
+  return Object.entries(SFX).map(([id, s]) => ({ id, nombre: s.nombre, name: s.name || s.nombre, description: s.description, autor: s.autor || 'ReelKit', dur: s.dur, ancla: s.ancla }));
 }
 
 /** Muestras (Float32Array mono, pico 0,7) de un efecto. Útil para mezclar sin pasar por disco. */
@@ -54,7 +54,7 @@ export async function generarSfx(tipo, { semilla = 1, dur } = {}) {
 
 /** [{ id, nombre, descripcion, autor, bpm }] */
 export function listarGeneros() {
-  return Object.entries(GENEROS).map(([id, g]) => ({ id, nombre: g.nombre, descripcion: g.descripcion, autor: g.autor || 'ReelKit', bpm: g.bpm }));
+  return Object.entries(GENEROS).map(([id, g]) => ({ id, nombre: g.nombre, descripcion: g.descripcion, description: g.description, autor: g.autor || 'ReelKit', bpm: g.bpm }));
 }
 
 /**

@@ -40,6 +40,13 @@ export const AVISO_LICENCIA = 'ElevenLabs es opcional y se paga con los crédito
 /** Texto de atribución para el TÍTULO del vídeo cuando se usó el plan gratis (lo que pide ElevenLabs). */
 export const ATRIBUCION = 'Sonido: elevenlabs.io';
 
+// Los mismos textos en inglés (el panel en inglés). Misma fuente y fechas que los de arriba.
+export const AVISO_LICENCIA_EN = 'ElevenLabs is optional and is paid with your own account credits. On the FREE plan you can only use what you generate for NON-commercial purposes, and if you publish it you must credit ElevenLabs by putting "elevenlabs.io" or "11.ai" in the TITLE of the post. Commercial use needs a paid plan; anything generated while you pay can always be used commercially. Source: ElevenLabs terms of use (elevenlabs.io/terms-of-use, updated 09/10/2026) and their help centre, checked on 21/12/2026: check them in case they have changed. ReelKit never sends your videos: only the text that describes the sound.';
+export const ATRIBUCION_EN = 'Sound: elevenlabs.io';
+
+/** Aviso de licencia y atribución en el idioma pedido ('es' por defecto). */
+export const textosLicencia = (idioma = 'es') => (idioma === 'en' ? { aviso: AVISO_LICENCIA_EN, atribucion: ATRIBUCION_EN } : { aviso: AVISO_LICENCIA, atribucion: ATRIBUCION });
+
 // Coste en créditos. MEDIDO con la API real el 22/12/2026 (cabecera `character-cost` de la respuesta, que coincide con
 // lo que sube `character_count` en /v1/user/subscription), con eleven_text_to_sound_v2 y v3:
 //   - duración fijada: 10 créditos por segundo (2 s → 20 créditos);
@@ -57,15 +64,19 @@ const DOLARES_POR_CREDITO = 0.12 / 60 / CREDITOS_POR_SEGUNDO; // 0,002 $/s repar
  * @param {{ duracion?: number|null }} [opc]
  * @returns {{ creditos: number, dolares: number, aprox: boolean, nota: string }}
  */
-export function estimarCoste({ duracion = null } = {}) {
+export function estimarCoste({ duracion = null, idioma = 'es' } = {}) {
   const creditos = duracion == null ? CREDITOS_DURACION_AUTO : Math.ceil(normalizarDuracion(duracion) * CREDITOS_POR_SEGUNDO);
   return {
     creditos,
     dolares: redondear(creditos * DOLARES_POR_CREDITO, 4),
     aprox: true,
-    nota: duracion == null
-      ? `Duración automática: ${CREDITOS_DURACION_AUTO} créditos por sonido. Con la duración fijada sale más barato si dura menos de 5 s. Si ya está en la caché, no cuesta nada.`
-      : `${CREDITOS_POR_SEGUNDO} créditos por segundo. Si ya está en la caché, no cuesta nada.`,
+    nota: idioma === 'en'
+      ? (duracion == null
+        ? `Automatic duration: ${CREDITOS_DURACION_AUTO} credits per sound. A fixed duration is cheaper if it lasts under 5 s. If it is already cached, it costs nothing.`
+        : `${CREDITOS_POR_SEGUNDO} credits per second. If it is already cached, it costs nothing.`)
+      : (duracion == null
+        ? `Duración automática: ${CREDITOS_DURACION_AUTO} créditos por sonido. Con la duración fijada sale más barato si dura menos de 5 s. Si ya está en la caché, no cuesta nada.`
+        : `${CREDITOS_POR_SEGUNDO} créditos por segundo. Si ya está en la caché, no cuesta nada.`),
   };
 }
 

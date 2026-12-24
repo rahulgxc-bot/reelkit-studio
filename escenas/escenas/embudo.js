@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.embudo = {
     nombre: 'Embudo',
+    name: 'Funnel',
     autor: 'ReelKit',
     descripcion: 'Embudo: muchas personas entran, pocas salen convertidas en monedas que se apilan. Para pipeline, leads, conversión, "de visitas a clientes".',
+    description: 'Funnel: many people go in, a few come out turned into coins that stack up. For pipeline, leads, conversion, "from visitors to customers".',
     params: { fases: ['Visitas', 'Interesados', 'Clientes'], numeros: [1200, 85, 12], texto: '', cada: 5 },
     dibujar(api, t, p) {
       const { zona, pal, ease, lerp, clamp, mix, tono, ctx } = api;

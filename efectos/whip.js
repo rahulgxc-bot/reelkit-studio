@@ -2,8 +2,10 @@
 export default {
   id: 'whip',
   nombre: 'Barrido (whip)',
+  name: 'Whip pan',
   autor: 'ReelKit',
   descripcion: 'Barrido lateral con desenfoque de movimiento y una raya de luz. Va en un corte entre dos ideas.',
+  description: 'Sideways whip pan with motion blur and a streak of light. Goes on a cut between two ideas.',
   capa: 'camara',
   durPorDefecto: 0.3,
   sonido: 'whoosh',

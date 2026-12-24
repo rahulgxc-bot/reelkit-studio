@@ -4,7 +4,7 @@
 export { esSimulado, hayClave, ErrorProveedor } from './comun.mjs';
 export {
   generarSfxIA, generarSfxIADetalle, estimarCoste as estimarCosteSfx, AVISO_LICENCIA as AVISO_LICENCIA_ELEVENLABS,
-  ATRIBUCION as ATRIBUCION_ELEVENLABS, MODELOS_SFX, carpetaCache as carpetaCacheSfx,
+  ATRIBUCION as ATRIBUCION_ELEVENLABS, textosLicencia as textosLicenciaElevenlabs, MODELOS_SFX, carpetaCache as carpetaCacheSfx,
 } from './elevenlabs.mjs';
 export {
   saldo, encolar, generar, encolarDesdeBorrador, esperarTarea, obtenerTarea, listarTareas, reanudarTareas, reintentarTarea,
@@ -18,12 +18,12 @@ export { revisarACiegas, compararRasgos } from './revision.mjs';
 import { hayClave, esSimulado } from './comun.mjs';
 import { estadoSubidas } from './subidas.mjs';
 
-/** Resumen para el panel y el doctor: qué hay disponible (sin llamar a nadie ni enseñar claves). */
-export function estadoProveedores() {
+/** Resumen para el panel y el doctor: qué hay disponible (sin llamar a nadie ni enseñar claves). idioma: 'es' | 'en'. */
+export function estadoProveedores(idioma = 'es') {
   return {
     simulado: esSimulado(),
     elevenlabs: { configurado: hayClave('elevenlabs') },
     apimart: { configurado: hayClave('apimart') },
-    subidas: estadoSubidas(),
+    subidas: estadoSubidas(idioma),
   };
 }

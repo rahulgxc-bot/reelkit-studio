@@ -17,8 +17,10 @@
 export default {
   id: 'mi-efecto',
   nombre: 'Mi efecto',
+  name: 'My effect',
   autor: 'ReelKit',
   descripcion: 'Qué hace y cuándo usarlo.',
+  description: 'What it does and when to use it.',
   capa: 'encima', // 'encima' (sobre el vídeo) o 'camara' (mueve o deforma el vídeo)
   durPorDefecto: 0.8,
   // sonido: 'pop',  // si lo pones, al pedirlo con una orden se añade este sfx al 30 %

@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.celebracion = {
     nombre: 'Celebración',
+    name: 'Celebration',
     autor: 'ReelKit',
     descripcion: 'Explosión de confeti con un texto grande. Para logros, cifras redondas, lanzamientos, "¡lo conseguimos!", finales de vídeo.',
+    description: 'A burst of confetti with big text. For milestones, round numbers, launches, "we did it!", video endings.',
     params: { texto: '¡Conseguido!', subtitulo: '', cantidad: 70 },
     dibujar(api, t, p) {
       const { ctx, zona, pal, ease, clamp, mix, tono, azar } = api;

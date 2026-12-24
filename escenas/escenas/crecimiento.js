@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.crecimiento = {
     nombre: 'Crecimiento',
+    name: 'Growth',
     autor: 'ReelKit',
     descripcion: 'Brote que crece hasta florecer con el sol saliendo, contador que sube y gráfica opcional. Para crecimiento, seguidores, ventas, resultados.',
+    description: 'A sprout grows into a flower as the sun rises, with a counter going up and an optional chart. For growth, followers, sales, results.',
     params: { desde: 120, hasta: 480, sufijo: 'seguidores', grafica: true, texto: '' },
     dibujar(api, t, p) {
       const { zona, pal, azar, ease, lerp, mix, tono, clamp } = api;

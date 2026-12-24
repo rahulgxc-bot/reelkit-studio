@@ -218,5 +218,5 @@
     }
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
-  Object.assign(E.estilos.tiza, { nombre: 'Tiza', descripcion: 'Pizarra verde con rellenos rayados y trazos granulados.', autor: 'ReelKit' });
+  Object.assign(E.estilos.tiza, { nombre: 'Tiza', nameEn: 'Chalk', descripcion: 'Pizarra verde con rellenos rayados y trazos granulados.', description: 'Green chalkboard with hatched fills and grainy strokes.', autor: 'ReelKit' });
 })();

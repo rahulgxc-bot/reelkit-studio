@@ -14,8 +14,10 @@ const num = (v, d, a, b) => { const n = Number(v); return Number.isFinite(n) ? M
 export default {
   id: 'zoom',
   nombre: 'Zoom',
+  name: 'Zoom',
   autor: 'ReelKit',
   descripcion: 'Acerca la cámara a la cara. "golpe" entra de golpe y sale suave, "suave" va despacio y "corte" cambia el encuadre sin transición.',
+  description: 'Pushes the camera in on the face. "golpe" snaps in and eases out, "suave" moves slowly and "corte" changes the framing with no transition.',
   capa: 'camara',
   durPorDefecto: 0.6,
   params: {

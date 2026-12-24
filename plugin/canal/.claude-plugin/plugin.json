@@ -1,8 +1,8 @@
 {
   "name": "reelkit-canal",
-  "displayName": "ReelKit Studio: chat del panel (experimental)",
+  "displayName": "ReelKit Studio: panel chat (experimental)",
   "version": "0.1.0",
-  "description": "OPCIONAL y experimental (Claude Code Channels, research preview): lo que escribes en el chat del panel de ReelKit Studio llega a tu sesión de Claude Code y Claude contesta en el panel. Arranca con: claude --dangerously-load-development-channels plugin:reelkit-canal@reelkit",
+  "description": "OPTIONAL and experimental (Claude Code Channels, research preview): what you type in the ReelKit Studio panel chat reaches your Claude Code session, and Claude answers in the panel. Start with: claude --dangerously-load-development-channels plugin:reelkit-canal@reelkit",
   "author": { "name": "ReelKit Studio" },
   "license": "MIT",
   "keywords": ["reelkit", "channel", "canal"],
@@ -14,6 +14,6 @@
     }
   },
   "channels": [
-    { "server": "reelkit-canal", "displayName": "Panel de ReelKit Studio" }
+    { "server": "reelkit-canal", "displayName": "ReelKit Studio panel" }
   ]
 }

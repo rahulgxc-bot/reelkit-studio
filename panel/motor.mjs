@@ -1,6 +1,6 @@
 // Elige el motor: el real (motor/index.mjs) o el stub si REELKIT_STUB=1,
 // si el motor no existe o si le falta alguna función del contrato.
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -40,4 +40,27 @@ export async function cargarEscenas() {
     const lista = await m.listarEscenas?.();
     return Array.isArray(lista) ? lista.map((e) => e.id).filter(Boolean) : null;
   } catch { return null; }
+}
+
+// Nombres en inglés de las escenas y los sonidos ({ escenas: { dinero: 'Money' }, sonidos: { golpe: 'Thump' } }),
+// para que el panel en inglés no enseñe los ids en español. En español el panel sigue enseñando el id.
+export async function cargarNombresPiezas() {
+  const nombres = { escenas: {}, sonidos: {}, subtitulos: {} };
+  const leer = async (partes, fn, destino) => {
+    const ruta = join(RAIZ, ...partes);
+    if (!existsSync(ruta)) return;
+    try {
+      const lista = await (await import(pathToFileURL(ruta).href))[fn]?.();
+      for (const x of Array.isArray(lista) ? lista : []) if (x?.id && x.name) destino[x.id] = String(x.name);
+    } catch { /* sin nombres: se enseña el id */ }
+  };
+  await leer(['escenas', 'registro.mjs'], 'listarEscenas', nombres.escenas);
+  await leer(['sonido', 'index.mjs'], 'listarSfx', nombres.sonidos);
+  const dirSubs = join(RAIZ, 'estilos', 'subtitulos');
+  if (existsSync(dirSubs)) {
+    for (const f of readdirSync(dirSubs).filter((x) => x.endsWith('.json'))) {
+      try { const j = JSON.parse(readFileSync(join(dirSubs, f), 'utf8')); if (j.name) nombres.subtitulos[j.id || f.slice(0, -5)] = String(j.name); } catch { /* */ }
+    }
+  }
+  return nombres;
 }

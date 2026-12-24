@@ -206,5 +206,5 @@
     }
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
-  Object.assign(E.estilos.acuarela, { nombre: 'Acuarela', descripcion: 'Manchas de agua translúcidas con borde de pigmento sobre papel de grano.', autor: 'ReelKit' });
+  Object.assign(E.estilos.acuarela, { nombre: 'Acuarela', nameEn: 'Watercolour', descripcion: 'Manchas de agua translúcidas con borde de pigmento sobre papel de grano.', description: 'Translucent watercolor washes with pigment edges on grainy paper.', autor: 'ReelKit' });
 })();

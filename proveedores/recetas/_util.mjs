@@ -76,21 +76,28 @@ export function coste(modelo, parametros, n) {
   try { return estimarCoste(modelo, parametros, n); } catch { return null; }
 }
 
-/** Comprueba los campos obligatorios y pone los valores por defecto. Lanza Error con `campo`. */
+/** Elige el texto según el idioma: const T = traductor(idioma); T('Hola', 'Hello'). */
+export const traductor = (idioma = 'es') => (es, en) => (idioma === 'en' ? en : es);
+
+/**
+ * Comprueba los campos obligatorios y pone los valores por defecto.
+ * Lanza Error con `campo` y `motivo` ('falta' | 'opcion' | 'rango', con valor/min/max): así el índice puede
+ * rehacer el mensaje en inglés con la etiqueta inglesa.
+ */
 export function rellenar(campos, valores = {}) {
   const v = {};
   for (const c of campos) {
     let x = valores[c.k];
     if (x === undefined || x === null || x === '') x = c.def;
     if (c.obligatorio && (x === undefined || x === null || x === '' || (Array.isArray(x) && !x.length))) {
-      throw Object.assign(new Error(`Falta "${c.etiqueta}".`), { campo: c.k });
+      throw Object.assign(new Error(`Falta "${c.etiqueta}".`), { campo: c.k, motivo: 'falta' });
     }
     if (c.tipo === 'select' && x !== undefined && c.ops && !c.ops.some((o) => (Array.isArray(o) ? o[0] : o) === x)) {
-      throw Object.assign(new Error(`"${c.etiqueta}" no admite "${x}".`), { campo: c.k });
+      throw Object.assign(new Error(`"${c.etiqueta}" no admite "${x}".`), { campo: c.k, motivo: 'opcion', valor: x });
     }
     if (c.tipo === 'num' && x !== undefined) {
       x = Number(x);
-      if (!Number.isFinite(x) || (c.min != null && x < c.min) || (c.max != null && x > c.max)) throw Object.assign(new Error(`"${c.etiqueta}" va de ${c.min} a ${c.max}.`), { campo: c.k });
+      if (!Number.isFinite(x) || (c.min != null && x < c.min) || (c.max != null && x > c.max)) throw Object.assign(new Error(`"${c.etiqueta}" va de ${c.min} a ${c.max}.`), { campo: c.k, motivo: 'rango', min: c.min, max: c.max });
     }
     if (c.tipo === 'bool') x = x === true || x === 'true';
     v[c.k] = x;

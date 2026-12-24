@@ -10,7 +10,7 @@
 //
 // Para crear tu propia receta: copia este archivo, cambia id/nombre/campos y la función construir().
 
-import { CAMARAS, CIERRE_FOTO, LUCES, TEXTURAS_POR_DEFECTO, TONOS, coste, limpiar, lista, rellenar, tieneProhibidas } from './_util.mjs';
+import { CAMARAS, CIERRE_FOTO, LUCES, TEXTURAS_POR_DEFECTO, TONOS, coste, limpiar, lista, rellenar, tieneProhibidas, traductor } from './_util.mjs';
 
 const campos = [
   { k: 'sujeto', etiqueta: 'Quién o qué sale', tipo: 'texto', obligatorio: true, ayuda: 'Ej.: a man in his 40s fixing a bike chain' },
@@ -30,16 +30,17 @@ export default {
   autor: 'ReelKit',
   tipo: 'imagen',
   campos,
-  construir(valores) {
+  construir(valores, { idioma = 'es' } = {}) {
+    const T = traductor(idioma);
     const v = rellenar(campos, valores);
     const avisos = [];
     const sujeto = limpiar(v.sujeto);
     const lugar = limpiar(v.lugar);
     let detalles = lista(limpiar(v.textura).texto);
     const quitadas = [...sujeto.quitadas, ...lugar.quitadas];
-    if (quitadas.length) avisos.push(`He quitado palabras que dan aspecto de IA: ${[...new Set(quitadas)].join(', ')}.`);
-    if (!sujeto.texto) throw Object.assign(new Error('Falta "Quién o qué sale".'), { campo: 'sujeto' });
-    if (detalles.length > 4) { avisos.push('Textura: me quedo con 4 detalles (con más, el modelo los ignora).'); detalles = detalles.slice(0, 4); }
+    if (quitadas.length) avisos.push(`${T('He quitado palabras que dan aspecto de IA', 'I removed words that make it look AI-generated')}: ${[...new Set(quitadas)].join(', ')}.`);
+    if (!sujeto.texto) throw Object.assign(new Error(T('Falta "Quién o qué sale".', 'Missing "Who or what is in it".')), { campo: 'sujeto', idioma });
+    if (detalles.length > 4) { avisos.push(T('Textura: me quedo con 4 detalles (con más, el modelo los ignora).', 'Texture: I kept 4 details (with more, the model ignores them).')); detalles = detalles.slice(0, 4); }
     for (let i = 0; detalles.length < 2; i++) detalles.push(TEXTURAS_POR_DEFECTO[i]);
 
     const prompt = [
@@ -50,7 +51,7 @@ export default {
       `Texture: ${detalles.join('; ')}.`,
       CIERRE_FOTO,
     ].join('\n');
-    if (tieneProhibidas(prompt)) throw new Error('El prompt ha quedado con una palabra prohibida (revisa la receta).');
+    if (tieneProhibidas(prompt)) throw new Error(T('El prompt ha quedado con una palabra prohibida (revisa la receta).', 'The prompt ended up with a banned word (check the recipe).'));
 
     const parametros = v.modelo === 'gpt-image' ? { size: v.formato, resolution: '2k' } : { size: v.formato, resolution: '2K' };
     return { prompt, modeloRecomendado: v.modelo, parametros, costeAprox: coste(v.modelo, parametros), avisos };

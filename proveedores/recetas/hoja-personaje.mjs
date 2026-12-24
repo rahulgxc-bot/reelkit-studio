@@ -6,7 +6,7 @@
 // Claves: "@Image 1 supplies only identity. Copy nothing else." (si no, copia la ropa, la luz y el fondo)
 // y, si el modelo hace un collage raro, "one single uninterrupted photograph".
 
-import { CIERRE_FOTO, coste, limpiar, rellenar, tieneProhibidas } from './_util.mjs';
+import { CIERRE_FOTO, coste, limpiar, rellenar, tieneProhibidas, traductor } from './_util.mjs';
 
 const campos = [
   { k: 'quien', etiqueta: 'Cómo es (breve)', tipo: 'texto', obligatorio: true, ayuda: 'Ej.: woman around 35, short dark hair, small scar on the chin' },
@@ -24,7 +24,8 @@ export default {
   tipo: 'imagen',
   necesitaReferencias: { imagenes: 1 },
   campos,
-  construir(valores) {
+  construir(valores, { idioma = 'es' } = {}) {
+    const T = traductor(idioma);
     const v = rellenar(campos, valores);
     const quien = limpiar(v.quien).texto;
     const ropa = limpiar(v.ropa).texto;
@@ -40,9 +41,9 @@ export default {
       CIERRE_FOTO,
     ].filter(Boolean);
     const prompt = lineas.join('\n');
-    if (tieneProhibidas(prompt)) throw new Error('Palabra prohibida en la hoja (revisa la receta).');
+    if (tieneProhibidas(prompt)) throw new Error(T('Palabra prohibida en la hoja (revisa la receta).', 'Banned word in the sheet (check the recipe).'));
     const parametros = v.modelo === 'gpt-image' ? { size: '16:9', resolution: '2k' } : { size: '16:9', resolution: '2K' };
-    const avisos = v.conReferencia ? ['Adjunta la foto de la cara elegida como primera referencia (@Image 1).'] : [];
+    const avisos = v.conReferencia ? [T('Adjunta la foto de la cara elegida como primera referencia (@Image 1).', 'Attach the photo of the chosen face as the first reference (@Image 1).')] : [];
     return { prompt, modeloRecomendado: v.modelo, parametros, costeAprox: coste(v.modelo, parametros, { imagenes: v.conReferencia ? 1 : 0 }), avisos };
   },
 };

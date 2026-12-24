@@ -1,8 +1,10 @@
 {
   "id": "una-palabra",
   "nombre": "Una palabra",
+  "name": "One word",
   "autor": "ReelKit",
   "descripcion": "Una sola palabra cada vez, enorme, en blanco con contorno negro grueso. Cada una entra con un golpe y las palabras clave salen en color. Para ritmo muy rápido.",
+  "description": "One huge word at a time, white with a thick black outline. Each one lands with a punch and keywords show in color. For a very fast pace.",
   "palabrasMax": 1,
   "maxCaracteres": 12,
   "mayusculas": true,

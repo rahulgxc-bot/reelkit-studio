@@ -1,8 +1,10 @@
 {
   "id": "viral",
   "nombre": "Viral",
+  "name": "Viral",
   "autor": "ReelKit",
   "descripcion": "Gancho de pecho al empezar, cortes rápidos de encuadre, flash, palabra gigante y efectos de sonido en los momentos clave.",
+  "description": "Big hook headline at the start, quick reframing cuts, flash, giant word and sound effects at the key moments.",
   "acento": "#FFE234",
   "subtitulos": { "estilo": "pop-viral" },
   "zoom": { "cada": "grupo", "escala": 1.12, "modo": "corte", "alternar": true, "minimo": 1.1 },

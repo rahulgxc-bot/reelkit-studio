@@ -57,7 +57,7 @@ function cargarMetadatos() {
 
 /**
  * Lista de escenas disponibles.
- * @returns {{id:string, nombre:string, autor:string, descripcion:string, params:object, estilos:string[], modos:string[]}[]}
+ * @returns {{id:string, nombre:string, name:string, autor:string, descripcion:string, description:string, params:object, estilos:string[], modos:string[]}[]}
  */
 export function listarEscenas() {
   const { escenas } = cargarMetadatos();
@@ -69,8 +69,10 @@ export function listarEscenas() {
       return {
         id,
         nombre: d.nombre || id,
+        name: d.name || d.nombre || id,
         autor: d.autor || 'ReelKit',
         descripcion: d.descripcion || '',
+        description: d.description || d.descripcion || '',
         params: JSON.parse(JSON.stringify(d.params || {})),
         estilos: d.estilos || estilos,
         modos: d.modos || Object.keys(MODOS),
@@ -78,12 +80,15 @@ export function listarEscenas() {
     });
 }
 
-/** [{ id, nombre, descripcion, autor }] de los estilos visuales. */
+/**
+ * [{ id, nombre, name, descripcion, description, autor }] de los estilos visuales (name y description, en inglés).
+ * Los estilos son funciones y `name` es de solo lectura en una función: su nombre en inglés va en `nameEn`.
+ */
 export function listarEstilosConNombre() {
   const { estilos } = cargarMetadatos();
   return listarEstilos().map((id) => {
     const e = estilos[id] || {};
-    return { id, nombre: e.nombre || id, descripcion: e.descripcion || '', autor: e.autor || 'ReelKit' };
+    return { id, nombre: e.nombre || id, name: e.nameEn || e.nombre || id, descripcion: e.descripcion || '', description: e.description || e.descripcion || '', autor: e.autor || 'ReelKit' };
   });
 }
 

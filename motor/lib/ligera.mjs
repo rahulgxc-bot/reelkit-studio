@@ -11,11 +11,10 @@
  *  - audio rápido (una pasada de loudness, sin carve).
  * El render final no usa nada de esto: sale todo del navegador, fotograma a fotograma.
  */
-import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync, renameSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { mkdirSync, writeFileSync, existsSync, rmSync, readdirSync, renameSync, copyFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ffmpegAsync, R, r3, hash, log } from './util.mjs';
-import { estiloSubtitulos } from './catalogo.mjs';
-import { gruposSubtitulos } from './componer.mjs';
+import { gruposSubtitulos, confSubtitulos } from './componer.mjs';
 import { palabrasFinales } from './linea.mjs';
 import { capturarRangos } from './render.mjs';
 
@@ -33,6 +32,33 @@ export const assT = (s) => {
   const h = Math.floor(c / 360000), m = Math.floor((c % 360000) / 6000), x = c % 6000;
   return `${h}:${String(m).padStart(2, '0')}:${String(Math.floor(x / 100)).padStart(2, '0')}.${String(x % 100).padStart(2, '0')}`;
 };
+// Letra de los subtítulos en ASS: el Montserrat Black estático (la composición usa el variable a 900, y libass no
+// elige pesos de una fuente variable). Se le pasa a libass una carpeta con solo este archivo, para que ni el variable
+// ni un Montserrat instalado en el sistema se cuelen.
+export const FUENTE_ASS = { archivo: 'Montserrat-Black.ttf', nombre: 'Montserrat Black' };
+// libass toma Fontsize como el alto usWinAscent + usWinDescent de la fuente (1109 + 453 por 1000 de em en
+// Montserrat), no como el em del CSS: Fontsize = 1,562 × font-size para que la letra salga del mismo tamaño.
+export const ALTO_ASS = 1.562;
+// Avance de cada carácter de Montserrat Black (ASCII 32-126) en milésimas de em; los acentos miden como su letra.
+const AVANCES = [300, 314, 489, 740, 657, 917, 777, 254, 381, 381, 473, 620, 304, 390, 304, 440, 692, 418, 608, 614, 712, 619, 661, 645, 678, 661,
+  304, 304, 620, 620, 620, 606, 1037, 806, 773, 737, 826, 673, 644, 769, 804, 350, 574, 765, 617, 954, 804, 848, 743, 848, 745, 657, 654, 784, 786,
+  1206, 762, 710, 687, 410, 440, 410, 620, 500, 600, 639, 700, 615, 705, 653, 426, 711, 702, 326, 334, 701, 326, 1040, 702, 678, 700, 700, 456, 565,
+  460, 698, 644, 977, 645, 644, 570, 438, 320, 438, 620];
+const avance = (c) => {
+  const b = c === '¿' ? '?' : c === '¡' ? '!' : c.normalize('NFD')[0];
+  return AVANCES[b.charCodeAt(0) - 32] ?? 650;
+};
+/** Ancho (en px, sin el trazo) con el que la composición pinta `txt` en Montserrat 900 a `fs` px y letter-spacing `ls` em. */
+export const anchoTexto = (txt, fs, ls = 0) => [...txt].reduce((s, c) => s + avance(c) * fs / 1000 + ls * fs, 0);
+
+/** Prepara en `dir` la carpeta de fuentes para libass (solo el Montserrat Black) y devuelve su ruta. */
+export function dirFuentesAss(dir) {
+  const d = join(dir, 'fuentes-ass');
+  mkdirSync(d, { recursive: true });
+  if (!existsSync(join(d, FUENTE_ASS.archivo))) copyFileSync(R('estilos', 'fuentes', FUENTE_ASS.archivo), join(d, FUENTE_ASS.archivo));
+  return d;
+}
+
 // sin llaves ni barras (etiquetas de ASS) ni saltos de línea (una línea nueva sería otro "Dialogue:")
 const assTexto = (s) => String(s).replace(/[{}\\\r\n\u0000-\u001f]/g, ' ');
 
@@ -93,25 +119,43 @@ function exprZoom(eventos, D) {
   return partes.length ? `1+${partes.join('+')}` : '1';
 }
 
-/** Subtítulos del plan → .ass (mismo agrupado que la composición). */
+/**
+ * Subtítulos del plan → .ass (mismo agrupado, tamaño y visibilidad que la composición: confSubtitulos).
+ * Como la composición, una palabra que no cabe a lo ancho se achica y el grupo no se sale por arriba ni por abajo.
+ */
 export function assSubtitulos(plan, palabras) {
-  const sub = estiloSubtitulos(plan.subtitulos?.estilo || 'dos-palabras-blanco');
+  const { sub, visibles } = confSubtitulos(plan);
   const acento = plan.acento || '#FFD84D';
   const col = (c) => (!c || c === 'acento' ? acento : c);
   const bloque = (sub.css || '').match(/\.rk-pal\s*\{[^}]*\}/)?.[0] || '';
-  const fs = Number(bloque.match(/font-size:\s*(\d+)px/)?.[1] || 90);
-  const trazo = Number(bloque.match(/-webkit-text-stroke:\s*(\d+)px/)?.[1] || 12);
+  const fs = Number(bloque.match(/font-size:\s*([\d.]+)px/)?.[1] || 90);
+  const trazo = Number(bloque.match(/-webkit-text-stroke:\s*([\d.]+)px/)?.[1] || 12);
+  const ls = Number(bloque.match(/letter-spacing:\s*(-?[\d.]+)em/)?.[1] || 0);
+  // 800 (minimal-minusculas) es un 2 % más estrecho que el Black: se estrecha la letra lo mismo
+  const scaleX = Number(bloque.match(/font-weight:\s*(\d+)/)?.[1] || 900) < 900 ? 98 : 100;
   const claves = new Set((plan.subtitulos?.claves || []).map((c) => String(c).toLowerCase()));
   const finales = palabrasFinales(palabras, plan.tramos).map((w) => ({ ...w, _n: w.texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]/g, '') }));
-  const grupos = gruposSubtitulos(finales, sub);
-  const y = Math.round((plan.subtitulos?.posicionY ?? 0.7) * H);
+  const grupos = visibles ? gruposSubtitulos(finales, sub) : [];
+  const fsAss = Math.round(fs * ALTO_ASS);
+  const espacio = r3(ls * fs); // letter-spacing → Spacing del ASS (px)
+  const medioAlto = fs * 0.72; // media línea, para no salirse por arriba ni por abajo
+  const y = Math.round(Math.min(H - medioAlto - 48, Math.max(medioAlto + 48, (plan.subtitulos?.posicionY ?? 0.7) * H)));
   const anim = sub.animacion || 'pop';
   const cClave = assColor(col(sub.colorClave)), cAct = assColor(col(sub.colorActiva || sub.colorClave)), blanco = '&H00FFFFFF';
   const may = sub.mayusculas !== false;
   const borde = r3(trazo / 2 + 1);
   const L = [];
-  const linea = (a, b, txt) => { if (b - a > 0.01) L.push(`Dialogue: 0,${assT(a)},${assT(b)},S,,0,0,0,,{\\pos(540,${y})}${txt}`); };
+  // Como rkEncajar() de la composición: una palabra más ancha que su franja (1000 px menos el trazo) se achica hasta
+  // caber. El ancho sale de los avances reales de la fuente (el mismo número que offsetWidth en Chrome, sin kerning).
+  const franja = W - 80 - trazo;
+  const anchoPal = (txt) => anchoTexto(may ? txt.toUpperCase() : txt, fs, ls) * scaleX / 100;
+  let fsLinea = '';
+  const linea = (a, b, txt) => { if (b - a > 0.01) L.push(`Dialogue: 0,${assT(a)},${assT(b)},S,,0,0,0,,{\\pos(540,${y})${fsLinea}}${txt}`); };
   for (const g of grupos) {
+    const ancho = Math.max(...g.palabras.map((w) => anchoPal(w.texto)));
+    const k = ancho > franja ? franja / ancho : 1;
+    // el Spacing del estilo no lo aplica libass (medido): el letter-spacing va en cada línea con \\fsp
+    fsLinea = (k < 1 ? `\\fs${Math.floor(fsAss * k)}` : '') + (espacio ? `\\fsp${r3(espacio * k)}` : '');
     const pal = (w) => assTexto(may ? w.texto.toUpperCase() : w.texto);
     const colorDe = (w) => (claves.has(w._n) ? cClave : blanco);
     const entrada = anim === 'pop' || anim === 'pop-palabra' ? `{\\fscx${anim === 'pop' ? 86 : 80}\\fscy${anim === 'pop' ? 86 : 80}\\t(0,90,\\fscx104\\fscy104)\\t(90,140,\\fscx100\\fscy100)}` : '{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}';
@@ -143,7 +187,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: S,Montserrat Black,${Math.round(fs * 1.2)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,${anim === 'caja' ? borde + 2 : borde},3,5,40,40,0,1
+Style: S,${FUENTE_ASS.nombre},${fsAss},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,${scaleX},100,${espacio},0,1,${anim === 'caja' ? borde + 2 : borde},3,5,40,40,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -204,13 +248,13 @@ export async function previaLigera({ plan, palabras, cara = {}, base, html, brol
   // subtítulos
   const ass = join(tmp, 'subs.ass');
   writeFileSync(ass, assSubtitulos(plan, palabras));
-  const fuentes = relative(tmp, R('estilos', 'fuentes')).replace(/\\/g, '/');
+  dirFuentesAss(tmp); // tmp/fuentes-ass: solo el Montserrat Black (el ffmpeg de abajo corre en tmp)
 
   const cx = cara.x ?? 0.5, cy = cara.y ?? 0.4;
   const z = exprZoom(plan.eventos || [], D);
   const zoom = z === '1' ? '' : `zoompan=z='${z}':x='max(0,min(iw-iw/zoom,${r3(cx)}*iw-iw/zoom/2))':y='max(0,min(ih-ih/zoom,${r3(cy)}*ih-ih/zoom/2))':d=1:s=${ancho}x${alto}:fps=${fps},`;
   const ent = ['-i', proxy.mp4];
-  const g = [`[0:v]${zoom}ass=subs.ass:fontsdir='${fuentes}'[v0]`];
+  const g = [`[0:v]${zoom}ass=subs.ass:fontsdir=fuentes-ass[v0]`];
   let ult = 'v0';
   capas.forEach((c, i) => {
     ent.push('-i', c.mp4);

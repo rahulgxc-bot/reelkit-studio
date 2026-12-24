@@ -6,6 +6,7 @@
 import { r3, clamp, normal, azar, hash } from './util.mjs';
 import { estilo as leerEstilo } from './catalogo.mjs';
 import { frasesDe } from './linea.mjs';
+import { normalizarGustos, estiloConRitmo } from './gustos.mjs';
 
 const NUMEROS = new Set(['dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'quince', 'veinte',
   'treinta', 'cuarenta', 'cincuenta', 'cien', 'cientos', 'mil', 'millon', 'millones', 'doble', 'mitad', 'triple',
@@ -105,9 +106,11 @@ function elegirEscena(frase, lista, usadas, rnd) {
  * @param {string} [o.guion]
  * @param {number} [o.semilla]
  * @param {Array} [o.escenas]      listarEscenas()
+ * @param {object} [o.gustos]      gustos de la bienvenida (config.json → gustos; ver gustos.mjs): ritmo, música, tamaño de subtítulos
  */
-export function crearPlan({ estilo: estiloId, palabras, duracion, cara = { y: 0.4 }, guion = '', semilla = 1, escenas = [] }) {
-  const E = leerEstilo(estiloId);
+export function crearPlan({ estilo: estiloId, palabras, duracion, cara = { y: 0.4 }, guion = '', semilla = 1, escenas = [], gustos = null }) {
+  const G = normalizarGustos(gustos);
+  const E = estiloConRitmo(leerEstilo(estiloId), G.ritmo);
   const rnd = azar(hash(estiloId) + semilla * 7919);
   const D = r3(duracion);
   const eventos = [];
@@ -236,20 +239,25 @@ export function crearPlan({ estilo: estiloId, palabras, duracion, cara = { y: 0.
     .forEach((s) => add({ t: Math.max(0, s.t), dur: 0.4, tipo: 'sfx', params: { sonido: s.sonido, volumen: E.sfx?.volumen ?? 0.3 } }));
 
   eventos.sort((a, b) => a.t - b.t || a.id.localeCompare(b.id, 'es', { numeric: true }));
+  const subtitulos = { estilo: E.subtitulos?.estilo || 'dos-palabras-blanco', posicionY: (cara?.y ?? 0.4) > 0.55 ? 0.47 : 0.7, claves };
+  if (G.subtitulos.escala !== 1) subtitulos.escala = G.subtitulos.escala;
+  const musica = { genero: G.musica.genero || E.musica?.genero || 'ambiente', volumenDb: E.musica?.volumenDb ?? -17.5, fundidoFinal: E.musica?.fundidoFinal ?? 2, semilla };
+  if (!G.musica.activa) musica.activa = false;
   return {
     version: 1,
     estilo: estiloId,
     duracion: D,
     acento: E.acento || '#FFD84D',
     tramos: [{ desde: 0, hasta: D }],
-    subtitulos: { estilo: E.subtitulos?.estilo || 'dos-palabras-blanco', posicionY: (cara?.y ?? 0.4) > 0.55 ? 0.47 : 0.7, claves },
+    subtitulos,
     eventos,
     audio: {
-      musica: { genero: E.musica?.genero || 'ambiente', volumenDb: E.musica?.volumenDb ?? -17.5, fundidoFinal: E.musica?.fundidoFinal ?? 2, semilla },
+      musica,
       voz: { ganancia: 0 },
       sfx: { ganancia: 0 },
       ajustes: [],
     },
     semilla,
+    ...(G.ritmo !== 'medio' ? { ritmo: G.ritmo } : {}),
   };
 }

@@ -7,6 +7,15 @@ const dinero = (n, exacto = false) => (n == null ? '—' : `${exacto ? '' : '≈
 const ACTIVOS = ['enviando', 'en_cola', 'procesando', 'descargando'];
 const CON_REFERENCIAS = new Set(['foto-realista', 'hoja-personaje', 'video-historia']);
 const CLAVE_VALORES = 'reelkit:ia:valores'; // id de tarea → { receta, valores } (para el paso 2 del b-roll)
+const valorOp = (o) => (Array.isArray(o) ? o[0] : o);
+// Error de una tarea: el proveedor lo da en español; en otro idioma, el texto de su código (o uno genérico).
+function textoErrorTarea(err) {
+  if (IDIOMA === 'es') return err.mensaje || err.codigo;
+  for (const k of [err.descarga ? 'ia.erroresTarea.descarga' : null, `ia.erroresTarea.${err.codigo}`, `servidor.errores.${err.codigo}`]) {
+    if (k && typeof t(k) === 'string' && t(k) !== k) return t(k);
+  }
+  return t('servidor.errores.servidor');
+}
 
 function recordarValores(tareas, receta, valores) {
   let m = {};
@@ -30,6 +39,12 @@ export async function montar(raiz, _params, { ir }) {
     return () => {};
   }
   const est = info.estado;
+  // La etiqueta de una tarea es "<id de receta> · <n>": se enseña con el nombre de la receta en el idioma del panel.
+  const nombres = Object.fromEntries(info.recetas.map((r) => [r.id, r.nombre]));
+  const nombreTarea = (ta) => {
+    const e = String(ta.etiqueta || '');
+    return ta.receta && nombres[ta.receta] && e.startsWith(ta.receta) ? nombres[ta.receta] + e.slice(ta.receta.length) : e || ta.modelo;
+  };
   let tareas = await api.get('/api/ia/tareas').catch(() => []);
 
   // ── Cabecera: saldo y estado ──
@@ -70,11 +85,11 @@ export async function montar(raiz, _params, { ir }) {
     const activa = ACTIVOS.includes(ta.estado);
     const medios = (ta.archivos || []).map((a) => (a.tipo === 'video'
       ? h('video', { src: a.url, controls: true, playsInline: true, preload: 'metadata' })
-      : h('a', { href: a.url, target: '_blank', rel: 'noopener' }, h('img', { src: a.url, alt: ta.etiqueta || '', loading: 'lazy' }))));
+      : h('a', { href: a.url, target: '_blank', rel: 'noopener' }, h('img', { src: a.url, alt: nombreTarea(ta), loading: 'lazy' }))));
     const acciones = [];
     if (ta.estado === 'fallida') acciones.push(h('button', { class: 'btn peq', onclick: () => accion(() => api.post(`/api/ia/tareas/${ta.id}/reintentar`)) }, icono('recargar'), t('app.reintentar')));
     if (ta.estado === 'hecha' && ta.archivos?.length) {
-      acciones.push(h('button', { class: 'btn peq', onclick: () => accion(async () => { await api.post(`/api/ia/tareas/${ta.id}/guardar`, {}); aviso(t('ia.guardada'), 'ok'); }) }, icono('carpeta'), t('ia.guardar')));
+      acciones.push(h('button', { class: 'btn peq', onclick: () => accion(async () => { await api.post(`/api/ia/tareas/${ta.id}/guardar`, { nota: nombreTarea(ta) }); aviso(t('ia.guardada'), 'ok'); }) }, icono('carpeta'), t('ia.guardar')));
       const v = valoresDe(ta.id);
       if (ta.receta === 'broll-animado' && ta.tipo === 'imagen' && v) {
         acciones.push(h('button', { class: 'btn peq primario', onclick: () => generar({ receta: 'broll-animado', valores: v.valores, paso: 2, desdeTarea: ta.id }) }, icono('pelicula'), t('ia.animar')));
@@ -85,10 +100,10 @@ export async function montar(raiz, _params, { ir }) {
     return h('div', { class: `tarea ${ta.estado}` },
       h('div', { class: 'cab-tarea' },
         h('span', { class: `estado-tarea ${ta.estado}` }, activa ? icono('cargando', 'girando') : ta.estado === 'hecha' ? icono('check') : icono('alerta'), t(`ia.estados.${ta.estado}`) || ta.estado),
-        h('strong', {}, ta.etiqueta || ta.modelo),
+        h('strong', {}, nombreTarea(ta)),
         h('span', { class: 'num meta' }, [ta.modelo, ta.coste != null ? dinero(ta.coste, true) : dinero(ta.costeEstimado), ta.creada ? fecha(new Date(ta.creada).toISOString()) : null].filter(Boolean).join(' · '))),
       activa ? h('div', { class: 'barrita' }, h('i', { style: { width: `${Math.max(4, pct)}%` } })) : null,
-      ta.error ? h('p', { class: 'error-tarea' }, ta.error.mensaje || ta.error.codigo) : null,
+      ta.error ? h('p', { class: 'error-tarea' }, textoErrorTarea(ta.error)) : null,
       medios.length ? h('div', { class: 'medios' }, ...medios) : null,
       acciones.length ? h('div', { class: 'acciones-tarea' }, ...acciones) : null);
   }
@@ -142,7 +157,7 @@ export async function montar(raiz, _params, { ir }) {
       let control;
       const poner = (v) => { valores[c.k] = v; recalcular(); };
       if (c.tipo === 'select') {
-        control = h('select', { class: 'campo', onchange: (e) => poner(isNaN(e.target.value) || c.ops.every((o) => typeof o === 'string') ? e.target.value : Number(e.target.value)) },
+        control = h('select', { class: 'campo', onchange: (e) => poner(isNaN(e.target.value) || c.ops.every((o) => typeof valorOp(o) === 'string') ? e.target.value : Number(e.target.value)) },
           ...c.ops.map((o) => { const [v, et] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v, selected: v === c.def }, String(et)); }));
       } else if (c.tipo === 'bool') {
         control = h('label', { class: 'interruptor' }, h('input', { type: 'checkbox', checked: !!c.def, onchange: (e) => poner(e.target.checked) }), h('span', {}, c.etiqueta));

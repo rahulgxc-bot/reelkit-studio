@@ -13,8 +13,10 @@
 
   window.Escenas.escenas.paisaje = {
     nombre: 'Paisaje (fondo)',
+    name: 'Landscape',
     autor: 'ReelKit',
     descripcion: 'Fondo animado de paisaje con capas en parallax, hora del día (amanecer, día, atardecer, noche), ciudad y confeti opcionales. Para poner detrás de la cara o entre partes.',
+    description: 'Animated landscape background with parallax layers, time of day (sunrise, day, sunset, night), optional city and confetti. To put behind the face or between sections.',
     params: { hora: 'atardecer', ciudad: false, confeti: false, velocidad: 1, texto: '' },
     sinFondo: true,
     dibujar(api, t, p) {

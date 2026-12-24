@@ -155,7 +155,7 @@ Everything is synthesized in code; no samples. See the header of `sonido/sfx.mjs
 
 ### 19. Music genre: "synthwave"
 
-**Context**: genres live in `GENEROS` in `sonido/musica.mjs`, each with `nombre`, `descripcion`, `bpm`, `progresiones`, `master` and `componer()`.
+**Context**: genres live in `GENEROS` in `sonido/musica.mjs`, each with `nombre`, `description` (English), `descripcion`, `bpm`, `progresiones`, `master` and `componer()`.
 **Files**: `sonido/musica.mjs`.
 **Steps**: copy the `chill` entry as `synthwave`; `bpm: 100`; progressions in minor (`['Am', 'F', 'C', 'G']`); kick on every beat, snare on 2 and 4 with long reverb, a bass line in eighth notes on the root. Keep it quiet: it plays under a voice.
 **Done when**: `node -e "import('./sonido/index.mjs').then(m=>m.generarMusica({genero:'synthwave',duracion:20})).then(r=>console.log(r.wav))"` produces 20 s of music, and `listarGeneros()` includes it.

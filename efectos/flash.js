@@ -6,8 +6,10 @@ const color = (v, d) => (/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(String(v ?? ''))
 export default {
   id: 'flash',
   nombre: 'Flash',
+  name: 'Flash',
   autor: 'ReelKit',
   descripcion: 'Destello blanco de unos fotogramas que se apaga. Para marcar un corte o un golpe.',
+  description: 'A white flash lasting a few frames that fades out. To mark a cut or a hit.',
   capa: 'encima',
   durPorDefecto: 0.25,
   params: {

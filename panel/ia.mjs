@@ -7,7 +7,7 @@ import { basename, extname, join, resolve, sep } from 'node:path';
 const TAREA_RE = /^[0-9a-f-]{8,64}$/i;
 const ESTADOS_HTTP = { sin_clave: 400, clave_invalida: 400, parametros: 400, contenido: 400, subidas_desactivadas: 400, sin_saldo: 402, coste_alto: 409, limite: 429 };
 
-export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, validarId }) {
+export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, validarId, idiomaDe = () => 'es' }) {
   let P = null;
   let motivo = null;
   try { P = await import('../proveedores/index.mjs'); } catch (e) { motivo = e.message; }
@@ -18,17 +18,20 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
   function sinProveedores() { if (!P) throw new ErrorHttp(501, 'ia_no_disponible', { detalle: motivo }); }
 
   // ErrorProveedor → ErrorHttp con su código, el mensaje del proveedor y los datos útiles (coste, límite).
-  function traducir(e) {
+  // Los mensajes de los proveedores van en español: en otro idioma el servidor pone el texto genérico de i18n,
+  // salvo que el error ya venga en ese idioma (e.idioma, p. ej. los campos de las recetas): entonces va tal cual.
+  function traducir(e, idioma) {
     if (e instanceof ErrorHttp) return e;
+    const mensajeLocal = !!e?.idioma && e.idioma === idioma;
     if (e?.name === 'ErrorProveedor' || e?.codigo) {
       const datos = {};
       for (const k of ['coste', 'limite', 'proveedor', 'campo']) if (e[k] !== undefined) datos[k] = e[k];
-      return new ErrorHttp(ESTADOS_HTTP[e.codigo] || 502, e.codigo || 'servidor', { mensajeProveedor: e.message, datos, campo: e.campo });
+      return new ErrorHttp(ESTADOS_HTTP[e.codigo] || 502, e.codigo || 'servidor', { mensajeProveedor: e.message, mensajeLocal, datos, campo: e.campo });
     }
-    if (e?.campo) return new ErrorHttp(400, 'parametros', { mensajeProveedor: e.message, campo: e.campo, datos: { campo: e.campo } });
+    if (e?.campo) return new ErrorHttp(400, 'parametros', { mensajeProveedor: e.message, mensajeLocal, campo: e.campo, datos: { campo: e.campo } });
     return e;
   }
-  const seguro = (fn) => async (ctx) => { try { return await fn(ctx); } catch (e) { throw traducir(e); } };
+  const seguro = (fn) => async (ctx) => { try { return await fn(ctx); } catch (e) { throw traducir(e, idiomaDe(ctx?.req)); } };
 
   function tareaPublica(t) {
     if (!t) return null;
@@ -55,9 +58,9 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
   }
 
   // Lo que se va a pedir para una receta: una o varias tareas con su coste. No llama a nadie.
-  async function preparar({ receta, valores = {}, referencias = [], paso = 1, desdeTarea = null }) {
+  async function preparar({ receta, valores = {}, referencias = [], paso = 1, desdeTarea = null }, idioma = 'es') {
     if (typeof receta !== 'string') throw new ErrorHttp(400, 'parametros');
-    const r = await P.construirReceta(receta, valores && typeof valores === 'object' ? valores : {});
+    const r = await P.construirReceta(receta, valores && typeof valores === 'object' ? valores : {}, idioma);
     const imagenes = refsDeBiblioteca(referencias);
     let trabajos;
     if (Array.isArray(r.pasos) && r.pasos.length) {
@@ -95,33 +98,34 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
     P.alCambiar((t) => emitirGlobal('tarea', tareaPublica(t)));
   }
 
-  ruta('GET', '/api/ia', seguro(async () => {
+  ruta('GET', '/api/ia', seguro(async ({ req }) => {
     if (!P) return { disponible: false, motivo };
-    const recetas = await P.listarRecetas();
+    const idioma = idiomaDe(req);
+    const recetas = await P.listarRecetas(idioma);
     for (const r of recetas) {
       // Coste orientativo con los valores por defecto (algunas recetas piden un campo obligatorio: se rellena con "x").
       const ejemplo = Object.fromEntries(r.campos.filter((c) => c.obligatorio).map((c) => [c.k, c.tipo === 'lista' ? ['x'] : 'x']));
-      try { r.costeAprox = (await P.construirReceta(r.id, ejemplo)).costeAprox ?? null; } catch { r.costeAprox = null; }
+      try { r.costeAprox = (await P.construirReceta(r.id, ejemplo, idioma)).costeAprox ?? null; } catch { r.costeAprox = null; }
     }
     return {
       disponible: true,
-      estado: P.estadoProveedores(),
+      estado: P.estadoProveedores(idioma),
       recetas,
-      sfx: { aviso: P.AVISO_LICENCIA_ELEVENLABS, atribucion: P.ATRIBUCION_ELEVENLABS, coste: P.estimarCosteSfx({ duracion: 3 }) },
+      sfx: { ...P.textosLicenciaElevenlabs(idioma), coste: P.estimarCosteSfx({ duracion: 3, idioma }) },
     };
   }));
 
   ruta('GET', '/api/ia/saldo', seguro(async () => { sinProveedores(); const s = await P.saldo(); return { dolares: s.dolares, creditos: s.creditos }; }));
 
-  ruta('POST', '/api/ia/preparar', seguro(async ({ cuerpo }) => {
+  ruta('POST', '/api/ia/preparar', seguro(async ({ req, cuerpo }) => {
     sinProveedores();
-    const plan = await preparar(cuerpo);
+    const plan = await preparar(cuerpo, idiomaDe(req));
     return { ...plan, trabajos: plan.trabajos.map(({ referencias, ...t }) => ({ ...t, referencias: Object.keys(referencias || {}).length })) };
   }));
 
-  ruta('POST', '/api/ia/generar', seguro(async ({ cuerpo }) => {
+  ruta('POST', '/api/ia/generar', seguro(async ({ req, cuerpo }) => {
     sinProveedores();
-    const plan = await preparar(cuerpo);
+    const plan = await preparar(cuerpo, idiomaDe(req));
     if (plan.superaLimite && cuerpo.aceptarCoste !== true) {
       throw new ErrorHttp(409, 'coste_alto', { datos: { coste: plan.coste, limite: plan.limite } });
     }
@@ -166,12 +170,13 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
   }));
 
   // Efecto de sonido con ElevenLabs. Devuelve la URL del mp3 (en REELKIT_HOME/cache/elevenlabs).
-  ruta('POST', '/api/ia/sfx', seguro(async ({ cuerpo }) => {
+  ruta('POST', '/api/ia/sfx', seguro(async ({ req, cuerpo }) => {
     sinProveedores();
     const descripcion = typeof cuerpo.descripcion === 'string' ? cuerpo.descripcion.trim().slice(0, 450) : '';
     if (!descripcion) throw new ErrorHttp(400, 'mensaje_vacio');
     const duracion = cuerpo.duracion == null || cuerpo.duracion === '' ? null : Math.max(0.5, Math.min(30, Number(cuerpo.duracion) || 3));
     const d = await P.generarSfxIADetalle({ descripcion, duracion });
-    return { url: urlMedia(d.ruta), deCache: d.deCache, coste: d.coste, aviso: d.aviso, atribucion: d.atribucion };
+    const textos = P.textosLicenciaElevenlabs(idiomaDe(req));
+    return { url: urlMedia(d.ruta), deCache: d.deCache, coste: d.coste, aviso: textos.aviso, atribucion: textos.atribucion };
   }));
 }

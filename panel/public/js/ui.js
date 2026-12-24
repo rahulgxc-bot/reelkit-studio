@@ -5,6 +5,10 @@ let RESERVA = {}; // es: si a otro idioma le falta un texto, se usa el español
 export const IDIOMAS = ['es', 'en'];
 export let IDIOMA = 'es';
 
+// Nombres en inglés de escenas, sonidos y estilos de subtítulos (vienen de /api/estado). En español se enseña el id, que ya es una palabra.
+export const NOMBRES_PIEZAS = { escenas: {}, sonidos: {}, subtitulos: {} };
+export const nombrePieza = (tipo, id) => (IDIOMA === 'es' ? id : NOMBRES_PIEZAS[tipo]?.[id] || id) || '';
+
 // Idioma de la interfaz: el elegido en Ajustes; si no, el del navegador; si no, español.
 export function elegirIdioma(config) {
   if (IDIOMAS.includes(config?.idioma)) return config.idioma;
@@ -122,10 +126,11 @@ export function aviso(texto, tipo = 'info', ms = 3200) {
   setTimeout(() => { el.classList.add('sale'); setTimeout(() => el.remove(), 220); }, ms);
 }
 
-// 12.34 → "12,3"
+// 12.34 → "12,3" (en inglés, "12.3")
+const decimal = (s) => (IDIOMA === 'es' ? s.replace('.', ',') : s);
 export function seg(n, dec = 1) {
   if (n === null || n === undefined || !Number.isFinite(Number(n))) return '–';
-  return Number(n).toFixed(dec).replace('.', ',');
+  return decimal(Number(n).toFixed(dec));
 }
 // 75.2 → "1:15"
 export function reloj(n) {
@@ -143,8 +148,8 @@ export function duracionLegible(segundos) {
 }
 export function tamano(bytes) {
   if (bytes < 1024 ** 2) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(bytes < 10 * 1024 ** 2 ? 1 : 0).replace('.', ',')} MB`;
-  return `${(bytes / 1024 ** 3).toFixed(2).replace('.', ',')} GB`;
+  if (bytes < 1024 ** 3) return `${decimal((bytes / 1024 ** 2).toFixed(bytes < 10 * 1024 ** 2 ? 1 : 0))} MB`;
+  return `${decimal((bytes / 1024 ** 3).toFixed(2))} GB`;
 }
 export function fecha(iso) {
   try {

@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.calendario = {
     nombre: 'Calendario',
+    name: 'Calendar',
     autor: 'ReelKit',
     descripcion: 'Hoja de calendario donde caen publicaciones programadas en sus días, con sello de reloj. Para posts programados, constancia, planificar el mes.',
+    description: 'A calendar page where scheduled posts drop onto their days, with a clock stamp. For scheduled posts, consistency, planning the month.',
     params: { mes: 'Octubre', inicio: 3, diasMes: 31, dias: [2, 5, 7, 9, 12, 14, 16, 19, 21, 23, 26, 28, 30], texto: 'publicaciones programadas' },
     dibujar(api, t, p) {
       const { zona, pal, ease, lerp, clamp, mix, tono, ctx } = api;

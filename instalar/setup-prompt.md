@@ -1,49 +1,48 @@
-# Instalar ReelKit Studio pegando un texto en Claude Code
+# Install ReelKit Studio by pasting a prompt into Claude Code
 
-
-Si ya usas Claude Code, copia el bloque de abajo y pégalo en una sesión nueva. Claude te irá preguntando antes de instalar nada.
+If you already use Claude Code, copy the block below and paste it into a new session. Claude will ask you before installing anything, and it will answer in your language.
 
 ---
 
 ```text
-Quiero instalar ReelKit Studio, un editor de reels gratis y en local (código abierto, licencia MIT): https://github.com/thedestructorrrr/reelkit-studio
+I want to install ReelKit Studio, a free, local reel editor (open source, MIT license): https://github.com/thedestructorrrr/reelkit-studio
 
-Hazlo paso a paso, en español, y explícame cada paso en una frase antes de hacerlo. Pídeme permiso antes de instalar programas en el sistema.
+Go step by step and explain each step in one sentence before doing it. Reply in my own language (the one I use in my next messages, or my system language), even though this prompt is in English. Ask me before installing any program on the system.
 
-1. Mira qué sistema tengo (Windows, Mac o Linux) y comprueba, sin instalar nada todavía:
-   - Node.js 20 o más nuevo (`node -v`)
-   - FFmpeg y ffprobe (`ffmpeg -version`)
+1. Check which system I have (Windows, Mac or Linux) and check, without installing anything yet:
+   - Node.js 20 or newer (`node -v`)
+   - FFmpeg and ffprobe (`ffmpeg -version`)
    - uv (`uv --version`)
-   - Chrome, Chromium o Edge (el panel lo usa para montar el vídeo)
-   - Claude Code ya lo tengo.
-   Enséñame una tabla con lo que hay y lo que falta.
+   - Chrome, Chromium or Edge (the panel uses it to render the video)
+   - I already have Claude Code.
+   Show me a table with what is there and what is missing.
 
-2. Ejecuta el instalador oficial de ReelKit Studio, primero en modo prueba para ver qué haría:
+2. Run the official ReelKit Studio installer, first in dry-run mode to see what it would do:
    - Windows (PowerShell):  $env:REELKIT_PRUEBA='1'; irm https://github.com/thedestructorrrr/reelkit-studio/raw/main/instalar/install.ps1 | iex
-   - Mac o Linux:           curl -fsSL https://github.com/thedestructorrrr/reelkit-studio/raw/main/instalar/install.sh | sh -s -- --prueba
-   Resúmeme lo que va a hacer y, si te digo que sí, ejecútalo de verdad (sin REELKIT_PRUEBA / sin --prueba).
-   El instalador deja el programa en ~/ReelKit/app, crea un Python propio en ~/ReelKit/python (no toca el del sistema) y un acceso directo "ReelKit Studio".
+   - Mac or Linux:          curl -fsSL https://github.com/thedestructorrrr/reelkit-studio/raw/main/instalar/install.sh | sh -s -- --prueba
+   Summarize what it will do and, if I say yes, run it for real (without REELKIT_PRUEBA / without --prueba).
+   The installer puts the program in ~/ReelKit/app, creates its own Python in ~/ReelKit/python (it does not touch the system one) and a "ReelKit Studio" shortcut.
 
-3. Si algo falla, lee el mensaje, dime qué ha pasado con palabras normales y propón el arreglo. No borres carpetas mías fuera de ~/ReelKit.
+3. If something fails, read the message, tell me what happened in plain words and suggest the fix. Do not delete any of my folders outside ~/ReelKit.
 
-4. Instala el plugin de ReelKit Studio para Claude Code:
+4. Install the ReelKit Studio plugin for Claude Code:
    /plugin marketplace add https://github.com/thedestructorrrr/reelkit-studio
    /plugin install reelkit@reelkit
-   y dime cómo comprobar que está activo.
+   and tell me how to check that it is active.
 
-5. Ejecuta `node ~/ReelKit/app/motor/cli.mjs doctor` y enséñame el resultado.
+5. Run `node ~/ReelKit/app/motor/cli.mjs doctor` and show me the result.
 
-6. Abre el panel con el acceso directo (o `node ~/ReelKit/app/instalar/arrancar.mjs`) y dime la dirección (http://127.0.0.1:4777).
+6. Open the panel with the shortcut (or `node ~/ReelKit/app/instalar/arrancar.mjs`) and tell me the address (http://127.0.0.1:4777).
 
-7. Para terminar, explícame en 5 líneas cómo editar mi primer reel: subir el vídeo, elegir uno de los 3 estilos y pedir cambios como "en el segundo 12 pon un zoom" o "corta del 30 al 35", desde el panel o desde aquí.
+7. To finish, explain in 5 lines how to edit my first reel: upload the video, pick one of the 3 styles and ask for changes like "at second 12 add a zoom" or "cut from 30 to 35", from the panel or from here.
 
-No hace falta ninguna clave de API. No me pidas claves; si quiero añadir alguna opcional (OpenAI, ElevenLabs), lo haré yo desde el panel.
+No API key is needed. Do not ask me for keys; if I want to add an optional one (OpenAI, ElevenLabs), I will do it myself from the panel.
 ```
 
 ---
 
-## Qué hace y qué no
+## What it does and what it doesn't
 
-- Usa los mismos instaladores que el comando de una línea del README. Puedes leerlos antes: `instalar/install.ps1` y `instalar/install.sh`.
-- No sube tus vídeos a ningún sitio y no usa la API de Claude: el plugin funciona con tu propia sesión de Claude Code.
-- Todo queda en la carpeta `ReelKit` de tu usuario. Para desinstalar, borra esa carpeta y el acceso directo.
+- It uses the same installers as the one-line command in the README. You can read them first: `instalar/install.ps1` and `instalar/install.sh`.
+- It does not upload your videos anywhere and does not use the Claude API: the plugin works with your own Claude Code session.
+- Everything stays in the `ReelKit` folder in your user folder. To uninstall, delete that folder and the shortcut.

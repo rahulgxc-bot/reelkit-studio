@@ -87,6 +87,7 @@
       "musicaNo": "No music",
       "genero": "Genre",
       "generos": {
+        "estilo": "Match the style",
         "lofi": "Lo-fi",
         "electronica": "Electronic",
         "hiphop": "Hip hop",
@@ -307,6 +308,8 @@
     "subtitulosGrandes": "bigger",
     "subtitulosPequenos": "smaller",
     "subtitulosOcultos": "hidden",
+    "subtitulosVisibles": "shown",
+    "subtitulosEstilo": "style {estilo}",
     "quitar": "Remove {nombre}",
     "musica": "Music: {genero}",
     "musicaNinguna": "No music",
@@ -320,12 +323,16 @@
     "efectos": {
       "flash": "Flash",
       "whip": "Whip pan",
+      "sacudida": "Shake",
       "palabra-gigante": "Giant word",
       "gancho": "Hook",
       "zoom": "Zoom",
       "sfx": "Sound",
-      "escena": "Scene"
-    }
+      "escena": "Scene",
+      "circulo-cara": "Face circle"
+    },
+    "y": " and ",
+    "cita": "“{texto}”"
   },
   "biblioteca": {
     "titulo": "Library",
@@ -363,7 +370,8 @@
     "cuando": "At what second should I add the {que}?",
     "queSonido": "Which sound? I have whoosh, hit and pop.",
     "queEscena": "Which scene? For example: {lista}.",
-    "queEfecto": "Which effect? I can add a zoom, flash, whip pan, giant word, sound or scene.",
+    "queEfecto": "Which effect? I can add a zoom, flash, whip pan, shake, giant word, sound or scene.",
+    "zoomFuera": "I can only zoom in (it goes back on its own). Try “zoom in at 12”.",
     "noEntiendo": "I didn't get that. Try something like “zoom in at second 12”."
   },
   "servidor": {
@@ -437,7 +445,7 @@
     "placeholder": "Ask Claude Code anything…",
     "copiarOrden": "Copy command for Claude Code",
     "sinCanal": "Claude Code isn't listening to this panel",
-    "sinRespuesta": "Claude Code didn't reply within 60 s",
+    "sinRespuesta": "Claude Code didn't reply within {s} s",
     "pistaDuda": "Ask Claude Code",
     "pistaAyuda": "Copy the command and paste it into your Claude Code session: it'll run it with ReelKit Studio's tools and you'll see the changes here live.",
     "pistaCanal": "Or open Claude Code with the ReelKit Studio channel to message it from here:",
@@ -511,6 +519,12 @@
       "deCache": "Pulled from the cache: no credits used.",
       "coste": "Cost: about {creditos} ElevenLabs credits.",
       "atribucion": "If you publish it on the free plan, put “{texto}” in the title."
+    },
+    "erroresTarea": {
+      "tiempo": "APIMart is taking too long. Press retry to keep waiting (you are not charged again).",
+      "fallida": "APIMart couldn't generate it (you are not charged).",
+      "incierta": "It closed while sending. Check your APIMart history before repeating it: it may have been charged.",
+      "descarga": "Couldn't download the result (it's already paid: press retry)."
     }
   },
   "avisos": {

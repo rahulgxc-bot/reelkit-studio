@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.tiempo = {
     nombre: 'Tiempo',
+    name: 'Time',
     autor: 'ReelKit',
     descripcion: 'Reloj que frena y suelta "horas" (fichas) que se apilan con un contador. Para automatizar, ahorrar tiempo, "recupera X horas a la semana".',
+    description: 'A clock slows down and releases "hours" (tokens) that stack up with a counter. For automation, saving time, "get back X hours a week".',
     params: { horas: 12, texto: 'horas a la semana', fichas: 14 },
     dibujar(api, t, p) {
       const { zona, pal, ease, lerp, clamp, mix, tono, ctx } = api;

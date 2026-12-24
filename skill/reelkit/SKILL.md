@@ -1,38 +1,38 @@
 ---
 name: reelkit
-description: 'Edita reels, Shorts y TikToks en local con ReelKit Studio (herramientas MCP reelkit_*): crear proyecto desde vídeos, quitar silencios, subtítulos, elegir entre 3 estilos, poner zooms, efectos, sonidos, escenas y música en segundos concretos, cortar, subir o bajar volumen, mirar fotogramas y exportar a 1080x1920. Úsala cuando el usuario quiera editar o montar un vídeo vertical o pida cambios como "en el segundo 12 pon un zoom", "corta del 30 al 35", "hazlo más dinámico" o "baja la música". / Edit vertical short videos locally with ReelKit Studio.'
+description: 'Edit reels, Shorts and TikToks locally with ReelKit Studio (MCP tools reelkit_*): create a project from videos, remove silences, add subtitles, pick one of 3 styles, add zooms, effects, sounds, scenes and music at exact seconds, cut, raise or lower volume, look at frames and export at 1080x1920. Use it when the user wants to edit or assemble a vertical video or asks for changes like "at second 12 add a zoom", "cut from 30 to 35", "make it more dynamic" or "turn the music down". Also in Spanish / también en español: edita mi reel, "en el segundo 12 pon un zoom", "corta del 30 al 35", "hazlo más dinámico", "baja la música".'
 ---
 
-# Editar reels con ReelKit Studio
+# Edit reels with ReelKit Studio
 
-Todo pasa en el ordenador del usuario. El panel (http://127.0.0.1:4777) enseña cada cambio en directo y todo se puede deshacer.
+Everything happens on the user's computer. The panel (http://127.0.0.1:4777) shows every change live, and everything can be undone. Answer in the user's language.
 
-## Flujo
-1. **Proyecto**: `reelkit_crear_proyecto` con las rutas de los vídeos (en orden) y el guion si lo hay. Si ya existe, `reelkit_listar_proyectos` + `reelkit_abrir_proyecto`.
-2. **Procesar**: `reelkit_procesar` (silencios, 9:16, Whisper local, un plan y una vista previa por estilo). Tarda minutos.
-3. **Estilos**: enseña los 3 (limpio, viral, animado). Mira un par de fotogramas de cada uno con `reelkit_fotograma estilo=…`, descríbelos en una línea y deja elegir al usuario. Luego `reelkit_elegir_estilo`.
-4. **Editar**: `reelkit_estado` para ver la transcripción y los eventos con sus tiempos, y `reelkit_aplicar_orden` con órdenes concretas. Los tiempos son SIEMPRE segundos del vídeo final. Después de cortar, los tiempos posteriores se desplazan, así que manda los cortes de atrás hacia delante o vuelve a leer el estado.
-5. **Comprobar**: `reelkit_fotograma` en los segundos que has tocado. Mira que los subtítulos no tapen la cara, que el texto se lea y que el efecto esté donde toca. Si algo falla, `reelkit_deshacer` y prueba otra cosa.
-6. **Exportar**: `reelkit_render`. Da la ruta del mp4 al usuario.
+## Flow
+1. **Project**: `reelkit_crear_proyecto` with the video paths (in order) and the script if there is one. If it already exists, `reelkit_listar_proyectos` + `reelkit_abrir_proyecto`.
+2. **Process**: `reelkit_procesar` (silences, 9:16, local Whisper, one plan and one preview per style). It takes minutes.
+3. **Styles**: show the 3 (limpio, viral, animado). Look at a couple of frames of each with `reelkit_fotograma estilo=…`, describe each in one line and let the user choose. Then `reelkit_elegir_estilo`.
+4. **Edit**: `reelkit_estado` to see the transcript and the events with their times, and `reelkit_aplicar_orden` with concrete commands. Times are ALWAYS seconds of the final video. After a cut, later times shift, so send cuts from last to first or read the state again.
+5. **Check**: `reelkit_fotograma` at the seconds you touched. Make sure the subtitles do not cover the face, the text is readable and the effect is where it should be. If something is wrong, `reelkit_deshacer` and try something else.
+6. **Export**: `reelkit_render`. Give the user the path of the mp4.
 
-Procesar, las vistas previas y exportar tardan minutos. Si una herramienta dice que «sigue en segundo plano», no la relances: avisa al usuario y consulta `reelkit_estado` cada minuto. Mientras tanto, `reelkit_fotograma fuente="base"` enseña el vídeo sin efectos al momento.
+Processing, previews and exporting take minutes. If a tool says it "keeps running in the background", do not start it again: tell the user and check `reelkit_estado` every minute. Meanwhile, `reelkit_fotograma fuente="base"` shows the video without effects right away.
 
-Catálogos: `reelkit_listar_efectos` (efectos, sonidos, música, subtítulos), `reelkit_listar_escenas` y `reelkit_listar_estilos`. Usa solo ids que aparezcan ahí. Si algo falla por la instalación, usa `reelkit_doctor`.
+Catalogs: `reelkit_listar_efectos` (effects, sounds, music, subtitles), `reelkit_listar_escenas` and `reelkit_listar_estilos`. Only use ids that appear there. If something fails because of the install, use `reelkit_doctor`.
 
-## Qué hace bueno a un reel
-- La voz empieza en el fotograma 0, sin título. El gancho "de pecho" tiene de 3 a 5 palabras y entra con un golpe de escala (de 1,35 a 1).
-- Subtítulos de 1 a 3 palabras (casi siempre 2), blancos y gruesos con contorno, al 70 % de la altura (al 47 % si la cara está abajo) y palabras clave en color.
-- Ritmo: un cambio visual cada 0,4-1 s en las partes de montaje. Nada de pausas muertas.
-- Audio: música 17-18 dB por debajo de la voz y bajada poco a poco al final, nunca en seco. Sfx al 30 %, solo en el gancho y en unos 8 momentos clave.
-- Evita música épica, risers fuertes, adornos que no cuentan lo que se dice y tapar la cara mientras habla.
+## What makes a good reel
+- The voice starts at frame 0, with no title. The chest-level hook has 3 to 5 words and comes in with a scale punch (from 1.35 to 1).
+- Subtitles of 1 to 3 words (usually 2), bold white with an outline, at 70 % of the height (at 47 % if the face is low) and keywords in color.
+- Pace: a visual change every 0.4-1 s in the montage parts. No dead pauses.
+- Audio: music 17-18 dB below the voice and faded out gradually at the end, never abruptly. Sfx at 30 %, only on the hook and on about 8 key moments.
+- Avoid epic music, loud risers, decorations that do not match what is being said, and covering the face while the person talks.
 
-## De petición vaga a órdenes
-Lee primero la transcripción y busca los momentos que lo justifican. Después aplica órdenes y resume en una línea qué has puesto y en qué segundos.
-- **"Más dinámico"**: zooms de 1,1 a 1,2 en las frases fuertes cada 2-4 s, un `whip` o `flash` en los cambios de tema, sfx `whoosh` en 2-3 de ellos y corta las muletillas.
-- **"Más tranquilo" o "más limpio"**: quita flashes y la mayoría de los sfx (`quitar` por id), deja zooms suaves (1,05-1,08) y baja la música 2-3 dB.
-- **"Que enganche más"**: gancho de 3-5 palabras con lo más fuerte de la primera frase en t=0, `palabra-gigante` en la idea clave y corta la presentación si tarda en llegar al grano.
-- **"Más corto"** o **"déjalo en 30 s"**: corta repeticiones, ejemplos de más y despedidas largas. Nunca cortes el gancho ni la llamada a la acción.
-- **"No se oye" o "la música molesta"**: `volumen` de la pista `voz` +2/+3 dB o de la `musica` −3 dB (o solo en ese tramo, con desde/hasta).
-- **"Pon algo visual cuando hablo de X"**: busca el segundo de X en la transcripción y pon una `escena` de 3-5 s en modo `tarjeta` (no tapa la cara) con la escena que mejor lo cuente.
+## From a vague request to commands
+Read the transcript first and look for the moments that justify the change. Then apply commands and sum up in one line what you added and at which seconds.
+- **"More dynamic"**: zooms from 1.1 to 1.2 on the strong sentences every 2-4 s, a `whip` or `flash` on topic changes, `whoosh` sfx on 2-3 of them, and cut the filler words.
+- **"Calmer" or "cleaner"**: remove flashes and most of the sfx (`quitar` by id), keep soft zooms (1.05-1.08) and lower the music 2-3 dB.
+- **"More hook"**: a 3-5 word hook with the strongest part of the first sentence at t=0, `palabra-gigante` on the key idea, and cut the intro if it takes too long to get to the point.
+- **"Shorter"** or **"make it 30 s"**: cut repetitions, extra examples and long goodbyes. Never cut the hook or the call to action.
+- **"I can't hear it" or "the music is annoying"**: `volumen` of the `voz` track +2/+3 dB or of the `musica` track −3 dB (or only in that stretch, with desde/hasta).
+- **"Show something when I talk about X"**: find the second of X in the transcript and add a 3-5 s `escena` in `tarjeta` mode (it does not cover the face) with the scene that tells it best.
 
-Si la petición es ambigua y el cambio es grande (borrar mucho, cambiar de estilo), pregunta antes. Si es pequeño, hazlo y di cómo deshacerlo.
+If the request is ambiguous and the change is big (deleting a lot, changing style), ask first. If it is small, do it and say how to undo it.

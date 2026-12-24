@@ -6,7 +6,7 @@
 //
 // construir() devuelve `prompt` (la primera cara) y `variantes` (todas): el panel lanza una tarea por variante.
 
-import { CAMARAS, CIERRE_FOTO, LUCES, TONOS, coste, elegir, limpiar, rellenar, tieneProhibidas } from './_util.mjs';
+import { CAMARAS, CIERRE_FOTO, LUCES, TONOS, coste, elegir, limpiar, rellenar, tieneProhibidas, traductor } from './_util.mjs';
 
 const IMPERFECCIONES = [
   'a small scar on the chin', 'slightly uneven eyebrows', 'a few acne marks on the cheeks', 'a chipped front tooth',
@@ -37,12 +37,13 @@ export default {
   autor: 'ReelKit',
   tipo: 'imagen',
   campos,
-  construir(valores) {
+  construir(valores, { idioma = 'es' } = {}) {
+    const T = traductor(idioma);
     const v = rellenar(campos, valores);
     const quien = limpiar(v.quien);
     const ropa = limpiar(v.ropa);
     const avisos = [];
-    if (quien.quitadas.length || ropa.quitadas.length) avisos.push('He quitado palabras que dan aspecto de IA.');
+    if (quien.quitadas.length || ropa.quitadas.length) avisos.push(T('He quitado palabras que dan aspecto de IA.', 'I removed words that make it look AI-generated.'));
     // Mismo bloque de cámara para todas: es lo que permite comparar.
     const fijo = [
       'Plain head-and-shoulders portrait, facing the camera, neutral expression, plain light wall behind.',
@@ -60,7 +61,7 @@ export default {
       const persona = `${quien.texto}, ${rasgo}, wearing ${ropa.texto}. An 8/10 for their age: attractive in an ordinary way, not a model. Real imperfections: ${dos ? `${imp1} and ${imp2}` : imp1}.`;
       return `${persona}\n${fijo}`;
     });
-    if (variantes.some((p) => tieneProhibidas(p))) throw new Error('Palabra prohibida en el casting (revisa la receta).');
+    if (variantes.some((p) => tieneProhibidas(p))) throw new Error(T('Palabra prohibida en el casting (revisa la receta).', 'Banned word in the casting (check the recipe).'));
     const parametros = { size: '3:4', resolution: v.modelo === 'seedream-5.5' ? '1.5K' : '1K' };
     const una = coste(v.modelo, parametros);
     return {

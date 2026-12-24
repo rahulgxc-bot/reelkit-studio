@@ -10,8 +10,10 @@ const GOLPE = 1.18; // escala de entrada (se tiene en cuenta al encajar)
 export default {
   id: 'palabra-gigante',
   nombre: 'Palabra gigante',
+  name: 'Giant word',
   autor: 'ReelKit',
   descripcion: 'Una palabra enorme a pantalla completa (0,6-1,2 s) que entra entera con un golpe de escala. Para el dato o la idea clave. Usa | para partir líneas.',
+  description: 'One huge full-screen word (0.6-1.2 s) that lands whole with a scale punch. For the key fact or idea. Use | to split lines.',
   capa: 'encima',
   durPorDefecto: 0.9,
   sonido: 'golpe',

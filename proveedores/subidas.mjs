@@ -54,14 +54,18 @@ function guardarEnCache(h, url, expira) {
 }
 
 /** Estado del adaptador para el panel: { modo, activo, explicacion } (sin el token). */
-export function estadoSubidas() {
+export function estadoSubidas(idioma = 'es') {
   const a = ajustes('subidas');
   const modo = ['apimart', 'http'].includes(a.modo) ? a.modo : 'desactivado';
   return {
     modo, activo: modo !== 'desactivado',
-    explicacion: modo === 'desactivado'
-      ? 'Los vídeos y audios de referencia necesitan una URL pública. Está desactivado: actívalo en Ajustes (APIMart guarda el archivo 3 días, o usa tu propio receptor).'
-      : modo === 'apimart' ? 'Los vídeos y audios se suben a APIMart (públicos durante 3 días).' : 'Los vídeos y audios se suben a tu receptor propio.',
+    explicacion: idioma === 'en'
+      ? (modo === 'desactivado'
+        ? 'Reference videos and audio need a public URL. This is off: turn it on in Settings (APIMart keeps the file for 3 days, or use your own receiver).'
+        : modo === 'apimart' ? 'Videos and audio are uploaded to APIMart (public for 3 days).' : 'Videos and audio are uploaded to your own receiver.')
+      : (modo === 'desactivado'
+        ? 'Los vídeos y audios de referencia necesitan una URL pública. Está desactivado: actívalo en Ajustes (APIMart guarda el archivo 3 días, o usa tu propio receptor).'
+        : modo === 'apimart' ? 'Los vídeos y audios se suben a APIMart (públicos durante 3 días).' : 'Los vídeos y audios se suben a tu receptor propio.'),
   };
 }
 

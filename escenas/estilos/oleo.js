@@ -142,5 +142,5 @@
     }
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
-  Object.assign(E.estilos.oleo, { nombre: 'Óleo', descripcion: 'Pinceladas con relieve, cerdas y textura de lienzo.', autor: 'ReelKit' });
+  Object.assign(E.estilos.oleo, { nombre: 'Óleo', nameEn: 'Oil paint', descripcion: 'Pinceladas con relieve, cerdas y textura de lienzo.', description: 'Raised brushstrokes, bristle marks and canvas texture.', autor: 'ReelKit' });
 })();

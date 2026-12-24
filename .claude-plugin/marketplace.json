@@ -1,9 +1,9 @@
 {
   "name": "reelkit",
-  "description": "ReelKit Studio: editor de reels gratis y en local para Claude Code.",
+  "description": "ReelKit Studio: a free, local reel editor for Claude Code.",
   "owner": { "name": "ReelKit Studio" },
   "plugins": [
-    { "name": "reelkit", "source": "./plugin", "description": "Herramientas MCP y skill para editar reels con ReelKit Studio desde Claude Code." },
-    { "name": "reelkit-canal", "source": "./plugin/canal", "description": "Opcional y experimental: el chat del panel habla con tu sesión de Claude Code (Channels)." }
+    { "name": "reelkit", "source": "./plugin", "description": "MCP tools and skill to edit reels with ReelKit Studio from Claude Code." },
+    { "name": "reelkit-canal", "source": "./plugin/canal", "description": "Optional and experimental: the panel chat talks to your Claude Code session (Channels)." }
   ]
 }

@@ -189,5 +189,5 @@
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
 
-  Object.assign(E.estilos.papel, { nombre: 'Papel', descripcion: 'Collage de papel recortado sobre cartulina kraft, con sombra dura.', autor: 'ReelKit' });
+  Object.assign(E.estilos.papel, { nombre: 'Papel', nameEn: 'Paper', descripcion: 'Collage de papel recortado sobre cartulina kraft, con sombra dura.', description: 'Cut-paper collage on kraft card, with hard shadows.', autor: 'ReelKit' });
 })();

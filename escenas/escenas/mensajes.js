@@ -5,8 +5,10 @@
 (function () {
   window.Escenas.escenas.mensajes = {
     nombre: 'Mensajes',
+    name: 'Messages',
     autor: 'ReelKit',
     descripcion: 'Mensajes preparados que la persona envía con un toque: sobres que vuelan del bocadillo central a varios avatares, que reciben su check. Para seguimiento, mensajes personalizados, avisos, reactivar clientes.',
+    description: 'Ready-made messages the person sends with one tap: envelopes fly from the central speech bubble to several avatars, which get their check mark. For follow-ups, personalized messages, reminders, re-engaging customers.',
     params: { cantidad: 6, texto: '', boton: 'Enviar' },
     dibujar(api, t, p) {
       const { zona, pal, azar, ease, lerp, mix, tono, clamp } = api;

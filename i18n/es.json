@@ -87,6 +87,7 @@
       "musicaNo": "Sin música",
       "genero": "Tipo",
       "generos": {
+        "estilo": "Según el estilo",
         "lofi": "Lo-fi",
         "electronica": "Electrónica",
         "hiphop": "Hip hop",
@@ -307,6 +308,8 @@
     "subtitulosGrandes": "más grandes",
     "subtitulosPequenos": "más pequeños",
     "subtitulosOcultos": "ocultos",
+    "subtitulosVisibles": "visibles",
+    "subtitulosEstilo": "estilo {estilo}",
     "quitar": "Quitar {nombre}",
     "musica": "Música: {genero}",
     "musicaNinguna": "Sin música",
@@ -320,12 +323,16 @@
     "efectos": {
       "flash": "Flash",
       "whip": "Barrido",
+      "sacudida": "Sacudida",
       "palabra-gigante": "Palabra gigante",
       "gancho": "Gancho",
       "zoom": "Zoom",
       "sfx": "Sonido",
-      "escena": "Escena"
-    }
+      "escena": "Escena",
+      "circulo-cara": "Cara en círculo"
+    },
+    "y": " y ",
+    "cita": "«{texto}»"
   },
   "biblioteca": {
     "titulo": "Biblioteca",
@@ -363,7 +370,8 @@
     "cuando": "¿En qué segundo pongo el {que}?",
     "queSonido": "¿Qué sonido? Tengo whoosh, golpe y pop.",
     "queEscena": "¿Qué escena? Por ejemplo: {lista}.",
-    "queEfecto": "¿Qué efecto? Puedo poner zoom, flash, barrido, palabra gigante, sonido o escena.",
+    "queEfecto": "¿Qué efecto? Puedo poner zoom, flash, barrido, sacudida, palabra gigante, sonido o escena.",
+    "zoomFuera": "Solo sé acercar: el zoom vuelve solo. Prueba con «zoom en el 12».",
     "noEntiendo": "No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom»."
   },
   "servidor": {
@@ -437,7 +445,7 @@
     "placeholder": "Pídele a Claude Code lo que quieras…",
     "copiarOrden": "Copiar orden para Claude Code",
     "sinCanal": "Claude Code no está escuchando este panel",
-    "sinRespuesta": "Claude Code no ha contestado en 60 s",
+    "sinRespuesta": "Claude Code no ha contestado en {s} s",
     "pistaDuda": "Pídeselo a Claude Code",
     "pistaAyuda": "Copia la orden y pégala en tu sesión de Claude Code: la hará con las herramientas de ReelKit Studio y verás los cambios aquí en directo.",
     "pistaCanal": "O abre Claude Code con el canal de ReelKit Studio para escribirle desde aquí:",
@@ -511,6 +519,12 @@
       "deCache": "Sacado de la caché: no ha gastado créditos.",
       "coste": "Coste: unos {creditos} créditos de ElevenLabs.",
       "atribucion": "Si lo publicas con el plan gratis, pon «{texto}» en el título."
+    },
+    "erroresTarea": {
+      "tiempo": "APIMart está tardando demasiado. Pulsa reintentar para seguir esperando (no se vuelve a cobrar).",
+      "fallida": "APIMart no ha podido generarlo (no se cobra).",
+      "incierta": "Se cerró mientras se enviaba. Mira tu historial de APIMart antes de repetirla: puede haberse cobrado.",
+      "descarga": "No se pudo descargar el resultado (ya está pagado: pulsa reintentar)."
     }
   },
   "avisos": {

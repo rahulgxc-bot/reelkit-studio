@@ -41,7 +41,32 @@ Export is 1080×1920 at −14 LUFS, ready for Reels, Shorts and TikTok.
 
 <a href="docs/media/antes-despues.mp4"><img src="docs/media/antes-despues.png" width="540" alt="Raw video on the left, the same video after ReelKit Studio on the right"></a>
 
-Left, the raw take with its pauses and a filler "eh". Right, what ReelKit Studio made from it: silences cut, word-by-word captions, the Viral style, plus two typed edits ("pon un zoom en el segundo 4", "palabra gigante GRATIS en el 8"). [Watch the 15 s clip](docs/media/antes-despues.mp4). The demo uses no real people: the voice is a stock text-to-speech voice and the images are ReelKit Studio's own animated scenes.
+Left, the raw take with its pauses and a filler "eh". Right, what ReelKit Studio made from it: silences cut, word-by-word captions, the Viral style, plus two typed edits ("add a zoom at second 4", "giant word FREE at 8"). The demo is narrated in Spanish, so its captions are in Spanish; the panel and the commands are in English. [Watch the 15 s clip](docs/media/antes-despues.mp4). The demo uses no real people: the voice is a stock text-to-speech voice and the images are ReelKit Studio's own animated scenes.
+
+## What people use it for
+
+- **Daily tips on Reels, Shorts and TikTok.** Record yourself talking for a minute and get it back with the pauses cut and word-by-word captions, without knowing how to edit.
+- **Small businesses and freelancers.** Explain a product, a service or a common question in a short vertical video, without paying for an editor or an app subscription.
+- **Teachers and course creators.** Turn a short explanation into a captioned clip. The animated scenes (steps, calendar, growth, before/after) help illustrate the point.
+- **Creators in any language.** Captions work in every language Whisper supports. The panel is in English and Spanish.
+- **Footage you can't upload anywhere.** Client work, unreleased products, internal videos: everything runs on your computer. Nothing leaves it unless you add an optional key and ask for a cloud feature yourself.
+- **Claude Code users.** Edit by chatting ("cut the first 3 seconds and add a zoom when I say the price") and watch each change appear in the panel.
+
+## Your first reel, step by step
+
+1. **Install** with the one-line command above. It creates a **ReelKit Studio** shortcut: double-click it and the panel opens in your browser at `http://127.0.0.1:4777`.
+2. **Welcome check.** The first time, it checks FFmpeg, Chrome and Whisper, offers the optional keys and asks three quick questions (pace, music, caption size). You can skip the keys.
+3. **New video.** Drag in one video or several clips; they are joined in the order you choose. Paste your script if you have one: names come out spelled right and repeated takes are removed more accurately. Click **Edit video**. A 40-second take is ready in about 2–3 minutes on a normal laptop.
+4. **Pick a style.** The three versions play side by side. Choose one; you can switch later.
+5. **Ask for changes.** Type them, or click the microphone, say them and click again: *"zoom in at 0:12"*, *"cut from 30 to 35"*, *"lower the music"*, *"giant word FREE at 8"*, *"remove the last effect"*. Every change appears on the timeline. Click an item and press Delete to remove it, `Ctrl+Z` to undo, Space to play.
+6. **Export.** Click **Export** to get a 1080×1920 MP4 at −14 LUFS. It is also saved in `~/ReelKit/proyectos/<project>/salida/final.mp4`.
+
+### Optional extras
+
+| Generate with AI | Chat with Claude Code |
+|---|---|
+| <img src="docs/media/ia.png" width="400" alt="Generate with AI screen with image, video and sound recipes"> | <img src="docs/media/claude.png" width="400" alt="Editor with the chat sent to Claude Code"> |
+| With your own APIMart key: realistic photos and short animated b-roll. With ElevenLabs: sound effects. The cost is shown before anything is sent, and anything over your limit asks first. | Send the chat to your own Claude Code session and it edits the reel with ReelKit Studio's tools. Experimental: see [docs/PROBAR-CHAT-CLAUDE.md](docs/PROBAR-CHAT-CLAUDE.md). |
 
 ## Why ReelKit Studio
 
@@ -59,7 +84,7 @@ Competitor details as of December 2026; check their sites for current plans.
 ## Features
 
 - **Silence removal**: cuts pauses longer than 0.28 s and leaves a little air so it doesn't sound choppy. Also drops repeated takes and false starts.
-- **Word-by-word captions**: 4 styles (two white words, pop, karaoke, color box). Keywords in color. [See them all](docs/GALERIA.md).
+- **Word-by-word captions**: 7 styles (two white words, one word, viral pop, karaoke, color box, highlighter, minimal lowercase). Keywords in color. [See them all](docs/GALERIA.md).
 - **3 edits to choose from**: Clean, Viral and Animated, each one a JSON file you can copy and change.
 - **Edit with timestamps**: "12", "12.5", "0:12" or "1:05". Zooms, cuts, volume, effects, sound effects, scenes, music. Undo and redo.
 - **Voice commands**: recorded in the browser and transcribed with Whisper on your machine.

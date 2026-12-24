@@ -1,8 +1,10 @@
 {
   "id": "caja-color",
   "nombre": "Caja de color",
+  "name": "Colour box",
   "autor": "ReelKit",
   "descripcion": "2 palabras en blanco con contorno; la que suena va dentro de una caja de color, como texto seleccionado.",
+  "description": "Two white words with an outline; the one being spoken sits inside a colored box, like selected text.",
   "palabrasMax": 2,
   "maxCaracteres": 16,
   "mayusculas": true,

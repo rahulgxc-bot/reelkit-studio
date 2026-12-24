@@ -17,7 +17,9 @@ const POR_DEFECTO = {
   claves: {},
   gustos: {
     ritmo: 'medio', // tranquilo | medio | rapido
-    musica: { activa: true, genero: 'lofi' },
+    // 'estilo' = cada estilo con su propia música (el Viral la suya, etc.); otro género = ese en los tres.
+    // Quien ya tenga 'lofi' guardado lo conserva: no se distingue si lo eligió o venía por defecto.
+    musica: { activa: true, genero: 'estilo' },
     subtitulos: { tamano: 'mediano' }, // pequeno | mediano | grande
   },
   voz: { navegador: false }, // usar Web Speech API en lugar de Whisper
@@ -115,7 +117,8 @@ export function actualizarConfig(parche = {}) {
     if (RITMOS.includes(g.ritmo)) c.gustos.ritmo = g.ritmo;
     if (g.musica && typeof g.musica === 'object') {
       if (typeof g.musica.activa === 'boolean') c.gustos.musica.activa = g.musica.activa;
-      if (typeof g.musica.genero === 'string' && /^[a-z0-9-]{1,30}$/.test(g.musica.genero)) c.gustos.musica.genero = g.musica.genero;
+      if (g.musica.genero === null) c.gustos.musica.genero = 'estilo'; // null = según el estilo
+      else if (typeof g.musica.genero === 'string' && /^[a-z0-9-]{1,30}$/.test(g.musica.genero)) c.gustos.musica.genero = g.musica.genero;
     }
     if (g.subtitulos && TAMANOS.includes(g.subtitulos.tamano)) c.gustos.subtitulos.tamano = g.subtitulos.tamano;
   }

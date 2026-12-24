@@ -152,6 +152,7 @@ export async function montar(raiz, _params, { ir, estado }) {
   // ── Paso 3: gustos ──
   function vistaGustos() {
     const g = structuredClone(estado.config.gustos);
+    if (!g.musica.genero) g.musica.genero = 'estilo'; // "según el estilo" (el primero de la lista)
     const voz = { ...estado.config.voz };
     const tamanosPx = { pequeno: 13, mediano: 17, grande: 22 };
 

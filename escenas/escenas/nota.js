@@ -3,8 +3,10 @@
 (function () {
   window.Escenas.escenas.nota = {
     nombre: 'Nota',
+    name: 'Note',
     autor: 'ReelKit',
     descripcion: 'Marcador con una nota de 0 a 100 y cinco barras. Para puntuaciones, valoraciones, "cómo está tu negocio", comparativas.',
+    description: 'A scoreboard with a 0-100 score and five bars. For scores, ratings, "how your business is doing", comparisons.',
     params: { valor: 41, ejes: [38, 57, 26, 44, 40], nombres: ['Constancia', 'Calidad', 'Alcance', 'Respuesta', 'Ventas'], titulo: 'Tu puntuación' },
     dibujar(api, t, p) {
       const { zona, pal, ease, mix, tono } = api;

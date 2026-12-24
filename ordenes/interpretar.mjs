@@ -1,9 +1,14 @@
-// Intérprete de órdenes en español por reglas.
-// interpretar(texto, { duracion, plan?, actual? }) → { ordenes: [...], dudas?: "..." }
+// Intérprete de órdenes por reglas, en español y en inglés (se pueden mezclar).
+// interpretar(texto, { duracion, plan?, actual?, idioma? }) → { ordenes: [...], dudas?: "..." }
 //
 // - duracion: duración del vídeo final en segundos (para validar tiempos y "al final").
 // - plan: plan.json actual (para "quita el último efecto", subtítulos relativos…).
 // - actual: segundo en el que está el reproductor (para "aquí" / "ahora").
+// - idioma: 'es' | 'en', idioma del panel. Las dudas salen en el idioma de la frase; si la frase no deja
+//   claro el idioma ("zoom 12s"), en este. Por defecto, español.
+//
+// El inglés no duplica reglas: normalizar() traduce las palabras inglesas a las españolas que ya entienden
+// las reglas ("lower the music" → "baja the musica", "cut from 30 to 35" → "corta del 30 a 35").
 //
 // Sin dependencias. Las preguntas de duda salen de i18n/<idioma>.json → "ordenes".
 
@@ -12,22 +17,33 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-let TEXTOS = {};
-try {
-  TEXTOS = JSON.parse(readFileSync(join(AQUI, '..', 'i18n', 'es.json'), 'utf8')).ordenes || {};
-} catch { /* sin i18n: se usan los textos de reserva */ }
+export const IDIOMAS = ['es', 'en'];
+const TEXTOS = {};
+for (const idioma of IDIOMAS) {
+  try {
+    TEXTOS[idioma] = JSON.parse(readFileSync(join(AQUI, '..', 'i18n', `${idioma}.json`), 'utf8')).ordenes || {};
+  } catch { TEXTOS[idioma] = {}; /* sin i18n: se usan los textos de reserva */ }
+}
 
-function txt(clave, vars = {}, reserva = '') {
-  const plantilla = TEXTOS[clave] || reserva || clave;
+// Reserva en inglés por si falta un texto en i18n/en.json.
+const RESERVA_EN = {
+  vacio: 'Type or say what you want to change.',
+  noEntiendo: 'I didn\'t get that. Try something like “zoom in at second 12”.',
+  zoomFuera: 'I can only zoom in (it goes back on its own). Try “zoom in at 12”.',
+};
+
+function txt(idioma, clave, vars = {}, reserva = '') {
+  const plantilla = (idioma !== 'es' && (TEXTOS[idioma]?.[clave] || RESERVA_EN[clave])) || TEXTOS.es?.[clave] || reserva || clave;
   return plantilla.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 }
 
-const fmt = (n) => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+const fmtEn = (n) => (Math.round(n * 10) / 10).toFixed(1);
+const fmtEs = (n) => fmtEn(n).replace('.', ',');
 
 // ───────────────────────────── vocabulario ─────────────────────────────
 
 export const SONIDOS = ['whoosh', 'golpe', 'pop', 'ding', 'click'];
-export const ESCENAS_CONOCIDAS = ['comunidad', 'crecimiento', 'embudo', 'calendario', 'tiempo', 'mensajes', 'nota', 'dinero', 'idea', 'pasos'];
+export const ESCENAS_CONOCIDAS = ['comunidad', 'crecimiento', 'embudo', 'calendario', 'tiempo', 'mensajes', 'nota', 'dinero', 'idea', 'pasos', 'antes-despues', 'celebracion', 'paisaje'];
 export const ESTILOS_ESCENA = ['papel', 'neon', 'tiza', 'acuarela', 'oleo', 'plano'];
 export const GENEROS = ['lofi', 'electronica', 'hiphop', 'ambiente', 'pop', 'piano', 'acustica', 'funk'];
 
@@ -122,7 +138,8 @@ function numerosEnPalabras(s) {
   return out.join(' ');
 }
 
-export function normalizar(texto) {
+// Primer paso, común a los dos idiomas: minúsculas, sin tildes ni comillas, decimales con punto.
+function limpiar(texto) {
   let s = sinAcentos(String(texto || '').toLowerCase());
   s = s.replace(/(\d)\s*(?:''|")/g, '$1 s');
   s = s.replace(/[«»“”"'‘’]/g, ' '); // las citas se leen del texto original
@@ -130,7 +147,225 @@ export function normalizar(texto) {
   s = s.replace(/[¿?¡!]/g, ' ');
   s = s.replace(/(\d)\s*(s|seg|segs|sg|sgs|segundos?)\b/g, '$1 segundo');
   s = s.replace(/(\d)\s*(min|mins|minutos?)\b/g, '$1 minuto');
-  s = s.replace(/\s+/g, ' ').trim();
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+// ───────────────────────────── idioma de la frase ─────────────────────────────
+
+const MARCAS_EN = new Set(('the at add put insert place remove delete erase cut trim lower raise turn music voice captions caption ' +
+  'subtitles subtitle sound sounds effect effects last undo redo giant huge big word text from to second seconds sec secs make up ' +
+  'down bigger smaller louder quieter softer stronger scene scenes animation with without please all every and of in on it more ' +
+  'less mute between then here now start beginning end can you could change set give want style song background full screen ' +
+  'higher top bottom center centre middle move little bit lot much before after minute minutes half use show hide shake hit bell ' +
+  'for this that i is my get rid take out off strong soft gentle subtle add some zooms').split(' '));
+const MARCAS_ES = new Set(('el la los las en pon ponme ponle ponlo quita quitar corta cortar sube baja del al musica voz subtitulos ' +
+  'subtitulo sonido efecto efectos ultimo ultima de un una segundo segundos y con sin mas menos que lo mete anade elimina borra deshaz ' +
+  'rehaz desde hasta entre principio aqui ahora escena palabra gigante grande arriba abajo fuerte suave poco mucho por para haz hazlo ' +
+  'dame quiero todos todas minuto medio cancion fondo estilo es este esta eso esto otra otro mejor cambia subele bajale cortame').split(' '));
+
+/** 'es' | 'en' según las palabras de la frase; si empata, `preferido` (o 'es'). */
+export function detectarIdioma(texto, preferido) {
+  let en = 0;
+  let es = 0;
+  for (const p of sinAcentos(String(texto || '').toLowerCase()).split(/[^a-z0-9ñ]+/)) {
+    if (MARCAS_EN.has(p)) en++;
+    if (MARCAS_ES.has(p)) es++;
+  }
+  if (en > es) return 'en';
+  if (es > en) return 'es';
+  return IDIOMAS.includes(preferido) ? preferido : 'es';
+}
+
+// ───────────────────────────── inglés → reglas ─────────────────────────────
+// Cada regla cambia palabras inglesas por las españolas que ya entiende el intérprete. Solo palabras que no
+// existen en español (o frases enteras): así una orden en español no cambia, y mezclar idiomas funciona.
+
+const NUMEROS_EN = {
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
+  thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const UNIDADES_EN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+
+function numerosIngleses(s) {
+  s = s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](one|two|three|four|five|six|seven|eight|nine)\b/g,
+    (_, d, u) => String(NUMEROS_EN[d] + UNIDADES_EN[u]));
+  s = s.replace(/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/g,
+    (n) => String(NUMEROS_EN[n]));
+  // "one" solo es 1 con unidad: "the last one" no es un tiempo
+  return s.replace(/(?<!\bhalf )\b(?:one|a) (seconds?|secs?|minutes?|db)\b/g, '1 $1');
+}
+
+// Escenas y estilos de escena: solo cuando la frase habla de una escena ("money" en una palabra gigante no es una escena).
+const ESCENAS_EN = [
+  [/\bbefore(?: and |\/| |-)after\b/g, 'antes-despues'],
+  [/\bcommunity\b/g, 'comunidad'],
+  [/\b(?:growth|growing|chart|graph)\b/g, 'crecimiento'],
+  [/\bfunnel\b/g, 'embudo'],
+  [/\b(?:calendar|schedule)\b/g, 'calendario'],
+  [/\b(?:clock|time)\b/g, 'tiempo'],
+  [/\b(?:messages|message|chat|dms?)\b/g, 'mensajes'],
+  [/\bnotes?\b/g, 'nota'],
+  [/\b(?:money|savings|cash)\b/g, 'dinero'],
+  [/\b(?:lightbulb|light bulb)\b/g, 'idea'],
+  [/\b(?:steps|checklist|list)\b/g, 'pasos'],
+  [/\b(?:celebration|party|confetti)\b/g, 'celebracion'],
+  [/\b(?:landscape|scenery)\b/g, 'paisaje'],
+  [/\bpaper\b/g, 'papel'],
+  [/\bchalk(?:board)?\b/g, 'tiza'],
+  [/\bwater ?colou?rs?\b/g, 'acuarela'],
+  [/\boil(?: paint(?:ing)?)?\b/g, 'oleo'],
+  [/\bflat\b/g, 'plano'],
+];
+const NOMBRES_ESCENA_EN = {
+  'antes-despues': 'before and after', comunidad: 'community', crecimiento: 'growth', embudo: 'funnel', calendario: 'calendar',
+  tiempo: 'time', mensajes: 'messages', nota: 'note', dinero: 'money', idea: 'idea', pasos: 'steps', celebracion: 'celebration',
+  paisaje: 'landscape',
+};
+
+// Un tiempo en inglés, antes de traducir: "0:30", "12.5", "second 12", "12 seconds"
+const T_EN = String.raw`(?:the )?(?:second |sec )?(?:\d+:\d{1,2}(?:\.\d+)?|\d+(?:\.\d+)?)(?: ?(?:seconds?|secs?|segundo))?`;
+const ANTES_DE_NUMERO = String.raw`(?= (?:the |el )?(?:segundo |minuto )?\d)`;
+
+const INGLES = [
+  // zoom
+  [/\b(?:zoom(?:s|ing)?(?: back)?[- ]out|pull(?:s)? (?:back|out))\b/g, 'zoom alejar'],
+  [/\b(?:zoom(?:s|ing)?[- ]in(?:to)?|punch(?:es)?[- ]in)\b/g, 'zoom'],
+  // efectos y sonidos
+  [/\b(?:camera|screen) shake\b|\bshak(?:e|es|ing)\b/g, 'sacudida'],
+  [/\bwhip[- ]?pans?\b/g, 'whip'],
+  [/\btransitions\b/g, 'barridos'],
+  [/\btransition\b/g, 'transicion'],
+  [/\bsound (?:effects?|fx)\b|\bsfx\b/g, 'sonido'],
+  // pistas
+  [/\b(?:background music|music track|soundtrack|songs?|bgm)\b/g, 'musica'],
+  [/\bmusic\b/g, 'musica'],
+  [/\b(?:voice(?:[- ]?over)?|vocals?|speech|narration|dialog(?:ue)?|talking)(?: track)?\b/g, 'voz'],
+  [/\b(?:no|without|hide(?: the)?|turn off(?: the)?) (?:captions?|subtitles?|subs)\b/g, 'quita subtitulos'],
+  [/\b(?:turn on|switch on|bring back|unhide|show)\b(?=.*\b(?:captions?|subtitles?|subs)\b)/g, 'muestra'],
+  [/\b(?:captions?|subtitles?|subs)\b/g, 'subtitulos'],
+  [/\bdecibels?\b/g, 'db'],
+  // palabra gigante
+  [/\bin (?:big|giant|huge|large|massive)(?: (?:letters|text|type))?\b/g, 'en grande'],
+  [/\b(?:giant|huge|big|large|massive|enormous|xl)[- ](?:words?|text|title|letters?)\b/g, 'palabra gigante'],
+  [/\b(?:with )?the word\b/g, 'la palabra'],
+  [/\b(?:with )?the text\b/g, 'el texto'],
+  [/\b(?:that says|saying|that reads)\b/g, 'que diga'],
+  // tiempos y duraciones
+  [/\b(?:half a|a half|half) (?:second|sec)\b/g, '0.5 segundo'],
+  [/\band a half\b/g, 'y medio'],
+  [/\b(?:a|an) (\d+(?:\.\d+)?)[- ]?(?:seconds?|secs?)(?: long)?\b(?! mark)/g, 'durante $1 segundo'],
+  [/\b(\d+(?:\.\d+)?)[- ]?(?:seconds?|secs?|segundo) long\b/g, 'durante $1 segundo'],
+  [/\b(?:lasting|for)(?= (?:\d|0\.5))/g, 'durante'],
+  [/(\d)\s*-?\s*(?:seconds?|secs?)\b/g, '$1 segundo'],
+  [/\b(?:seconds?|secs?)\b/g, 'segundo'],
+  [/(\d)\s*(?:minutes?|mins?)\b/g, '$1 minuto'],
+  [/\bminutes?\b/g, 'minuto'],
+  [/\b(?:the )?first segundo\b/g, 'los primeros 1 segundo'],
+  [/\b(?:the )?last segundo\b/g, 'los ultimos 1 segundo'],
+  [/\b(?:the )?first (\d+(?:\.\d+)?) segundo/g, 'los primeros $1 segundo'],
+  [/\b(?:(?:the )?last|the final) (\d+(?:\.\d+)?) segundo/g, 'los ultimos $1 segundo'],
+  [new RegExp(String.raw`\bfrom (${T_EN}) (?:to|until|till|through) the (?:very )?end\b`, 'g'), 'desde $1 hasta el final'],
+  [new RegExp(String.raw`\b(?:from|starting at) (${T_EN}) (?:on|onwards?)\b`, 'g'), 'a partir del $1'],
+  [/\b(?:everything |anything |all )?after\b/g, 'a partir del'],
+  [/\b(?:everything |anything |all )?before\b/g, 'hasta'],
+  [/\b(?:everything |anything |all )from\b/g, 'desde'],
+  [/\b(?:at|from|in) the (?:very )?(?:start|beginning)(?: of the video)?\b|\bat (?:the )?start\b/g, 'al principio'],
+  [/\b(?:at|in) the (?:very )?end(?: of the video)?\b/g, 'al final'],
+  [/\b(?:to|until|till|through) the (?:very )?end\b/g, 'hasta el final'],
+  [/\b(?:right here|here|right now|now|at this (?:point|moment|second|spot)|where i am|at the (?:playhead|cursor))\b/g, 'aqui'],
+  [/\b(?:up to|until|till)\b/g, 'hasta'],
+  // volumen y posición
+  [/\b(?:turn|switch|shut) (?:off|out)\b/g, 'quita'],
+  [/\b(?:turn|switch) ((?:the |my )?\w+) off\b/g, 'quita $1'],
+  [/\b(?:turn|bring|crank|pump|dial|tone|push|move|nudge|shift|put|get) ((?:the |my |your |it |them )?(?:\w+ ){0,2}?)(up|down)\b/g,
+    (_, medio, dir) => `${dir === 'up' ? 'sube' : 'baja'} ${medio}`],
+  [/\btoo (?:loud|high|strong)\b/g, 'mas baja'],
+  [/\btoo (?:quiet|low|soft)\b/g, 'mas alta'],
+  [/(?<!\bal )(?:\b(?:at|to|by) )?\b(\d+(?:\.\d+)?) ?%/g, (_, n) => `al ${Number(n) < 100 ? 100 + Number(n) : n}%`],
+  [/\blouder\b/g, 'mas alta'],
+  [/\bquieter\b/g, 'mas baja'],
+  [/\b(?:softer|weaker|gentler|lighter|subtler|smoother)\b/g, 'mas suave'],
+  [/\b(?:stronger|harder|punchier)\b/g, 'mas fuerte'],
+  [/\b(?:bigger|larger)\b/g, 'mas grande'],
+  [/\bsmaller\b/g, 'mas pequeno'],
+  [/\bhigher\b/g, 'mas arriba'],
+  [/\b(?:(?:to|at|on) )?(?:the )?(?:very )?top(?: of the screen)?\b/g, 'arriba del todo'],
+  [/\b(?:(?:to|at|on) )?(?:the )?(?:very )?bottom(?: of the screen)?\b/g, 'abajo del todo'],
+  [/\b(?:in the )?(?:center|centre|middle|centered|centred)\b/g, 'centro'],
+  [/\b(?:up|raise|increase|boost|amplify)\b/g, 'sube'],
+  [/\b(?:down|lower|decrease|lessen|duck)\b/g, 'baja'],
+  // verbos
+  [/\b(?:mute|remove|delete|erase|clear|get rid of|take (?:out|off|away)|kill|lose|hide)\b/g, 'quita'],
+  [/\b(?:cut(?: out| away)?|trim|chop|snip)\b/g, 'corta'],
+  [/\b(?:undo(?: that| it| this)?|go back|revert|step back)\b/g, 'deshaz'],
+  [/\bredo\b/g, 'rehaz'],
+  [/\b(?:add|put|insert|place|throw in|drop in|give me|i want|i d like|i would like|we need|use|apply|set|make|create|include|change|switch(?: to)?|swap|replace)\b/g, 'pon'],
+  // cantidades y adjetivos
+  [/\b(?:a (?:little )?bit|a little|slightly|a touch|a tad|somewhat)\b/g, 'un poco'],
+  [/\b(?:a lot|way|much|lots|heavily|really)\b/g, 'mucho'],
+  [/\bmore\b/g, 'mas'],
+  [/\b(?:less|fewer)\b/g, 'menos'],
+  [/\bbig\b/g, 'grande'],
+  [/\b(?:strong|hard|punchy|dramatic|intense|aggressive)\b/g, 'fuerte'],
+  [/\b(?:soft|gentle|subtle|light|slight|smooth|slow)\b/g, 'suave'],
+  [/\b(?:small|tiny)\b/g, 'pequeno'],
+  [/\bgiant\b/g, 'gigante'],
+  [/\b(?:huge|enormous|massive)\b/g, 'enorme'],
+  [/\bwords?\b/g, 'palabra'],
+  [/\btext\b/g, 'texto'],
+  // sonidos
+  [/\b(?:hit|punch|impact|thud|bang|slam|thump)s?\b/g, 'golpe'],
+  [/\b(?:bell|chime)s?\b/g, 'ding'],
+  [/\bsounds\b/g, 'sonidos'],
+  [/\bsound\b/g, 'sonido'],
+  [/\bnoise\b/g, 'ruido'],
+  [/\beffects\b/g, 'efectos'],
+  [/\beffect\b/g, 'efecto'],
+  // escenas
+  [/\bscenes\b/g, 'escenas'],
+  [/\b(?:scene|animation|illustration)\b/g, 'escena'],
+  [/\bescena (?:of|about|showing|with|on)\b/g, 'escena de'],
+  [/\b(?:in the background|as (?:a |the )?background|background|behind(?: me)?)\b/g, 'de fondo'],
+  [/\bfull[- ]?screen\b/g, 'pantalla completa'],
+  [/\b(?:as |in )?(?:a )?card\b/g, 'tarjeta'],
+  [/\bstyle\b/g, 'estilo'],
+  // géneros de música
+  [/\b(?:electronic|electro|edm|techno|house)\b/g, 'electronica'],
+  [/\bambient\b/g, 'ambiente'],
+  [/\b(?:acoustic|guitar)\b/g, 'acustica'],
+  [/\bfunky\b/g, 'funk'],
+  [/\b(?:calm|relaxed|relaxing|mellow|chilled)\b/g, 'tranquila'],
+  [/\b(?:upbeat|energetic|lively|hype|hyped|exciting|happy)\b/g, 'animada'],
+  // cuál
+  [/\b(?:last|latest|most recent|previous)(?: one)?\b/g, 'ultimo'],
+  [/\b(?:all(?: of)?(?: the)?|every|each)\b/g, 'todos'],
+  // unir y tiempos sueltos
+  [/\bbetween\b/g, 'entre'],
+  [/\b(?:and then|after that|afterwards)\b/g, 'y luego'],
+  [/\bthen\b/g, 'luego'],
+  [/\b(?:and|plus)\b/g, 'y'],
+  [/\balso\b/g, 'tambien'],
+  [/\bfrom\b/g, 'del'],
+  [new RegExp(String.raw`\bto\b${ANTES_DE_NUMERO}`, 'g'), 'a'],
+  [new RegExp(String.raw`\bthe\b${ANTES_DE_NUMERO}`, 'g'), 'el'],
+  [new RegExp(String.raw`\b(?:at|around|near|about|on|in)\b${ANTES_DE_NUMERO}`, 'g'), 'en'],
+  [/\bwith(?:out| no)\b/g, 'sin'],
+  [/\bno (musica|sonidos?)\b/g, 'sin $1'],
+  [/\bwith\b/g, 'con'],
+  [/\bvolume\b/g, 'volumen'],
+];
+
+function traducirIngles(s, idioma) {
+  if (idioma !== 'es') s = numerosIngleses(s);
+  if (/\b(?:scenes?|animations?|illustrations?|escenas?|animacion)\b/.test(s)) for (const [re, rep] of ESCENAS_EN) s = s.replace(re, rep);
+  for (const [re, rep] of INGLES) s = s.replace(re, rep);
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+export function normalizar(texto, idioma) {
+  let s = limpiar(texto);
+  s = traducirIngles(s, idioma || detectarIdioma(texto));
 
   // Correcciones típicas, antes del corrector difuso.
   const fijas = [
@@ -211,6 +446,7 @@ const OBJETOS = [
   { id: 'zoom', re: /\b(zooms?|acerca\w*|acercamiento|zoomea\w*)\b/ },
   { id: 'flash', re: /\b(flash|flashes|destellos?|fogonazo|blanco)\b/ },
   { id: 'whip', re: /\b(whip|barridos?|transicion rapida|transicion)\b/ },
+  { id: 'sacudida', re: /\b(sacudidas?|temblor|tiembla|sacude\w*|terremoto)\b/ },
   { id: 'efecto', re: /\b(efecto|efectos|cosa)\b/ },
 ];
 
@@ -239,10 +475,23 @@ function detectarEscala(s) {
   return null;
 }
 
-function detectarTextoCitado(original, s) {
+// Palabra gigante dicha en inglés, sobre la frase sin traducir: "giant word FREE at 8", "the word sale in big letters".
+const FIN_EN = String.raw`(?= at | in | on | from | for | during | between | around | near | with | as | and |$)`;
+const PALABRA_EN = [
+  new RegExp(String.raw`\b(?:giant|huge|big|large|massive|enormous|xl)[- ](?:words?|text|title|letters?) (?!(?:at|in|on|from|for|during|between|around|near|with|as)\b)([a-z0-9ñ ]{1,30}?)${FIN_EN}`),
+  new RegExp(String.raw`\b(?:the word|the text|that says|saying|that reads) ([a-z0-9ñ ]{1,30}?)${FIN_EN}`),
+  /\b(?:put|add|show|write|place) ([a-z0-9ñ ]{1,30}?) (?:in (?:big|giant|huge|large)|as (?:a )?(?:giant|big|huge) (?:word|text))\b/,
+];
+
+function detectarTextoCitado(original, s, limpio = '') {
   // Primero, el texto entre comillas del original (conserva mayúsculas y tildes).
   const m = String(original).match(/[«“"'‘]([^«»“”"'‘’]{1,40})[»”"'’]/);
   if (m) return m[1].trim().toUpperCase();
+  for (const re of PALABRA_EN) {
+    const me = limpio.match(re);
+    const palabra = me?.[1]?.replace(/^(?:a|an|the) /, '').trim();
+    if (palabra && !/^(giant|big|huge|large|word|text)$/.test(palabra)) return conTildes(original, palabra).toUpperCase();
+  }
   const m2 = s.match(/\b(?:la palabra|el texto|que (?:diga|ponga)|con el texto|con la palabra) ([a-z0-9ñ ]{1,30}?)(?= en | al | del | desde | durante |$)/);
   if (m2) {
     const palabra = m2[1].trim();
@@ -340,7 +589,10 @@ function analizarFragmento(f, ctx) {
   // Objeto
   r.objeto = null;
   const paraObjeto = f.replace(/\bsin (sonido|ruido|musica)\b/g, ' ');
-  for (const o of OBJETOS) if (o.re.test(paraObjeto)) { r.objeto = o.id; break; }
+  // "un zoom con whoosh": el objeto es el zoom; el sonido va aparte (más abajo)
+  const sinSonidoCon = paraObjeto.replace(/\bcon (?:un |una |a |an |el |the )?(?:sonido (?:de )?)?(?:whoosh|golpe|impacto|boom|bum|pop|plop|ding|click|clic)(?: sonido)?\b/g, ' ');
+  const buscar = OBJETOS.some((o) => o.id !== 'sfx' && o.re.test(sinSonidoCon)) ? sinSonidoCon : paraObjeto;
+  for (const o of OBJETOS) if (o.re.test(buscar)) { r.objeto = o.id; break; }
   // "efecto de sonido" ya está normalizado a "sonido"; "música" es pista, no objeto
   r.pista = null;
   for (const p of PISTAS) if (p.re.test(f)) { r.pista = p.id; break; }
@@ -350,6 +602,7 @@ function analizarFragmento(f, ctx) {
   // "música pop" es un género, no el sonido pop
   if (r.pista === 'musica' && r.objeto === 'sfx' && !/\b(sonido|ruido)\b/.test(f)) r.objeto = null;
   r.sinMusica = /\bsin musica\b/.test(f);
+  r.alejar = /\bzoom alejar\b/.test(f);
   r.sonido = detectarSonido(f);
   r.textoCitado = null;
   return r;
@@ -366,12 +619,23 @@ function coincideEvento(ev, objeto) {
   return nombre === objeto || ev.tipo === objeto;
 }
 
-function nombreObjeto(objeto) {
-  return {
-    zoom: 'zoom', flash: 'flash', whip: 'barrido', 'palabra-gigante': 'palabra gigante', sfx: 'sonido',
-    escena: 'escena', efecto: 'efecto',
-  }[objeto] || 'efecto';
-}
+const NOMBRES = {
+  es: { zoom: 'zoom', flash: 'flash', whip: 'barrido', sacudida: 'sacudida', 'palabra-gigante': 'palabra gigante', sfx: 'sonido', escena: 'escena', efecto: 'efecto' },
+  en: { zoom: 'zoom', flash: 'flash', whip: 'whip pan', sacudida: 'shake', 'palabra-gigante': 'giant word', sfx: 'sound', escena: 'scene', efecto: 'effect' },
+};
+const nombreObjeto = (objeto, idioma = 'es') => (NOMBRES[idioma] || NOMBRES.es)[objeto] || (NOMBRES[idioma] || NOMBRES.es).efecto;
+
+// Estilos de subtítulos (estilos/subtitulos/*.json), en los dos idiomas (ya normalizado: "word" → "palabra").
+const ESTILOS_SUBTITULOS = [
+  ['tres-palabras-karaoke', /\b(karaoke|(?:tres|3) palabras?)\b/],
+  ['una-palabra', /\b((?:una|one|single|1) palabras?|palabra (?:a|by|por) palabra)\b/],
+  ['dos-palabras-blanco', /\b((?:dos|2) palabras?|blancos?|white|clasicos?|classic)\b/],
+  ['caja-color', /\b(caja(?: de colou?r)?|colou?r box|box(?:ed)?|recuadro)\b/],
+  ['marcador', /\b(marcador|subrayado\w*|rotulador|highlight\w*|marker)\b/],
+  ['minimal-minusculas', /\b(minimal\w*|minusculas?|lowercase)\b/],
+  ['pop-viral', /\b(pop viral|viral|pop)\b/],
+];
+const estiloSubtitulos = (s) => ESTILOS_SUBTITULOS.find(([, re]) => re.test(s))?.[0] || null;
 
 // ───────────────────────────── principal ─────────────────────────────
 
@@ -379,8 +643,12 @@ export function interpretar(texto, ctx = {}) {
   const duracion = Number(ctx.duracion) || null;
   const plan = ctx.plan || null;
   const eventos = Array.isArray(plan?.eventos) ? plan.eventos : [];
-  const s = normalizar(texto);
-  if (!s) return { ordenes: [], dudas: txt('vacio', {}, 'Escribe o di lo que quieres cambiar.') };
+  // Idioma de las dudas: el de la frase; si no se sabe, el del panel.
+  const idioma = detectarIdioma(texto, ctx.idioma);
+  const fmt = idioma === 'es' ? fmtEs : fmtEn;
+  const nombre = (objeto) => nombreObjeto(objeto, idioma);
+  const s = normalizar(texto, idioma);
+  if (!s) return { ordenes: [], dudas: txt(idioma, 'vacio', {}, 'Escribe o di lo que quieres cambiar.') };
 
   // Proteger rangos "entre X y Y" antes de partir por " y ".
   const protegidos = [];
@@ -388,13 +656,13 @@ export function interpretar(texto, ctx = {}) {
   protegido = protegido.replace(/\b(\d+) y (\d+)\b/g, '$1 Y $2');
 
   const trozos = protegido
-    .split(/\s*(?:,|;|\.(?!\d)|\by luego\b|\by despues\b|\by tambien\b|\bluego\b|\bdespues\b|\by\b|\be\b)\s*/)
+    .split(/\s*(?:,|;|\.(?!\d)|\by luego\b|\by despues\b|\by tambien\b|\bluego\b|(?<!-)\bdespues\b|\by\b|\be\b)\s*/) // "antes-despues" es una escena
     .map((t) => t.replace(/§(\d+)§/g, (_, i) => protegidos[Number(i)]).replace(/ Y /g, ' y ').trim())
     .filter(Boolean);
 
   const partes = trozos.map((f) => analizarFragmento(f, { duracion }));
   // Texto citado: lo buscamos en el original completo y se lo damos a la palabra gigante.
-  const citado = detectarTextoCitado(texto, s);
+  const citado = detectarTextoCitado(texto, s, limpiar(texto));
 
   // Herencia entre fragmentos: "pon un zoom y un flash en el 12", "corta del 3 al 5 y del 8 al 9"
   for (let i = 0; i < partes.length; i++) {
@@ -422,7 +690,7 @@ export function interpretar(texto, ctx = {}) {
   const ordenes = [];
   const quitadas = new Set();
   let dudas = null;
-  const duda = (clave, vars, reserva) => { if (!dudas) dudas = txt(clave, vars, reserva); };
+  const duda = (clave, vars, reserva) => { if (!dudas) dudas = txt(idioma, clave, vars, reserva); };
 
   const resolverTiempo = (p, durEfecto = 0) => {
     let t = p.tiempo;
@@ -462,7 +730,10 @@ export function interpretar(texto, ctx = {}) {
       if (/\b(centro|en medio|al medio|centrados?)\b/.test(p.texto)) params.posicionY = 0.5;
       if (/\b(mas arriba)\b/.test(p.texto)) params.posicionY = +Math.max(0.1, actualY - 0.08).toFixed(2);
       if (/\b(mas abajo)\b/.test(p.texto)) params.posicionY = +Math.min(0.9, actualY + 0.08).toFixed(2);
+      const estilo = estiloSubtitulos(p.texto);
+      if (estilo) params.estilo = estilo;
       if (p.verboQuitar && !Object.keys(params).length) params.visibles = false;
+      if (/\b(muestra\w*|ensena\w*)\b/.test(p.texto) && !Object.keys(params).length) params.visibles = true;
       if (!Object.keys(params).length) { duda('subtitulosQue', {}, '¿Qué hago con los subtítulos: más arriba, más abajo o más grandes?'); continue; }
       ordenes.push({ tipo: 'subtitulos', params });
       continue;
@@ -470,11 +741,11 @@ export function interpretar(texto, ctx = {}) {
 
     // ── Quitar eventos (último, uno concreto o todos) ──
     const quiereQuitarEvento = p.verboQuitar && (p.ultimo || (p.objeto && p.objeto !== 'subtitulos'));
-    if (/\b(efectos|zooms|flashes|sonidos|escenas|barridos)\b/.test(p.texto) && p.verboQuitar && !p.rango && typeof p.tiempo !== 'number') p.todos = true;
+    if (/\b(efectos|zooms|flashes|sonidos|escenas|barridos|sacudidas)\b/.test(p.texto) && p.verboQuitar && !p.rango && typeof p.tiempo !== 'number') p.todos = true;
     if (quiereQuitarEvento && !(p.pista === 'musica' && !p.objeto)) {
       if (!eventos.length) { duda('nadaQueQuitar', {}, 'No hay efectos que quitar todavía.'); continue; }
       const candidatos = eventos.filter((e) => !quitadas.has(e.id) && coincideEvento(e, p.objeto));
-      if (!candidatos.length) { duda('noEncuentro', { que: nombreObjeto(p.objeto) }, `No encuentro ningún ${nombreObjeto(p.objeto)}.`); continue; }
+      if (!candidatos.length) { duda('noEncuentro', { que: nombre(p.objeto) }, `No encuentro ningún ${nombre(p.objeto)}.`); continue; }
       let elegidos;
       if (p.todos) elegidos = candidatos;
       else if (p.rango) elegidos = candidatos.filter((e) => e.t >= p.rango.desde - 0.05 && e.t <= p.rango.hasta + 0.05);
@@ -482,14 +753,14 @@ export function interpretar(texto, ctx = {}) {
         const t = p.tiempo === 'aqui' ? ctx.actual : p.tiempo;
         const cerca = [...candidatos].sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
         elegidos = cerca && Math.abs(cerca.t - t) <= 1.5 ? [cerca] : [];
-        if (!elegidos.length) { duda('noEncuentroEn', { que: nombreObjeto(p.objeto), t: fmt(t) }, `No encuentro un ${nombreObjeto(p.objeto)} cerca del ${fmt(t)} s.`); continue; }
+        if (!elegidos.length) { duda('noEncuentroEn', { que: nombre(p.objeto), t: fmt(t) }, `No encuentro un ${nombre(p.objeto)} cerca del ${fmt(t)} s.`); continue; }
       } else {
         // "El último" = el último que se añadió: si los ids llevan número (e12), el de número más alto.
         const num = (e) => Number(String(e.id).match(/(\d+)$/)?.[1]);
         const conNumero = candidatos.every((e) => Number.isFinite(num(e)));
         elegidos = [conNumero ? [...candidatos].sort((a, b) => num(a) - num(b)).pop() : candidatos[candidatos.length - 1]];
       }
-      if (!elegidos.length) { duda('noEncuentro', { que: nombreObjeto(p.objeto) }, `No encuentro ningún ${nombreObjeto(p.objeto)}.`); continue; }
+      if (!elegidos.length) { duda('noEncuentro', { que: nombre(p.objeto) }, `No encuentro ningún ${nombre(p.objeto)}.`); continue; }
       for (const e of elegidos) { quitadas.add(e.id); ordenes.push({ tipo: 'quitar', id: e.id }); }
       continue;
     }
@@ -542,10 +813,11 @@ export function interpretar(texto, ctx = {}) {
     }
 
     // ── Efectos con tiempo ──
+    if (p.objeto === 'zoom' && p.alejar) { duda('zoomFuera', {}, 'Solo sé acercar: el zoom vuelve solo. Prueba con «zoom en el 12».'); continue; }
     if (p.objeto && p.objeto !== 'efecto') {
       const origen = (p.tiempo !== null || p.rango) ? p : conTiempo(i);
       if (!origen) {
-        duda('cuando', { que: nombreObjeto(p.objeto) }, `¿En qué segundo pongo el ${nombreObjeto(p.objeto)}?`);
+        duda('cuando', { que: nombre(p.objeto) }, `¿En qué segundo pongo el ${nombre(p.objeto)}?`);
         continue;
       }
       let t;
@@ -562,7 +834,7 @@ export function interpretar(texto, ctx = {}) {
 
       if (p.objeto === 'zoom') {
         ordenes.push({ tipo: 'zoom', t, dur: dur ?? 0.6, params: { escala: p.escala ?? 1.15 } });
-      } else if (p.objeto === 'flash' || p.objeto === 'whip') {
+      } else if (p.objeto === 'flash' || p.objeto === 'whip' || p.objeto === 'sacudida') {
         const o = { tipo: 'efecto', t, nombre: p.objeto, params: {} };
         if (dur) o.dur = dur;
         ordenes.push(o);
@@ -582,8 +854,12 @@ export function interpretar(texto, ctx = {}) {
       } else if (p.objeto === 'escena') {
         const lista = ctx.escenas || ESCENAS_CONOCIDAS;
         const escena = lista.find((e) => new RegExp(`\\b${e}\\b`).test(p.texto)) ||
-          (p.texto.match(/\b(?:escena|animacion) (?:de |del |sobre |con )(?:la |el |los |las |un |una )?([a-z]+)/)?.[1]);
-        if (!escena) { duda('queEscena', { lista: lista.slice(0, 4).join(', ') }, `¿Qué escena? Por ejemplo: ${lista.slice(0, 4).join(', ')}.`); continue; }
+          (p.texto.match(/\b(?:escena|animacion) (?:de |del |sobre |con )(?:la |el |los |las |un |una )?(?!(?:fondo|pantalla|tarjeta|estilo)\b)([a-z]+)/)?.[1]);
+        if (!escena) {
+          const ejemplos = lista.slice(0, 4).map((e) => (idioma === 'en' && NOMBRES_ESCENA_EN[e]) || e).join(', ');
+          duda('queEscena', { lista: ejemplos }, `¿Qué escena? Por ejemplo: ${ejemplos}.`);
+          continue;
+        }
         const estilo = ESTILOS_ESCENA.find((e) => new RegExp(`\\b${e}\\b`).test(p.texto));
         let modo = 'tarjeta';
         if (/\b(de fondo|fondo|detras)\b/.test(p.texto)) modo = 'fondo';
@@ -604,7 +880,7 @@ export function interpretar(texto, ctx = {}) {
   }
 
   if (!ordenes.length && !dudas) {
-    dudas = txt('noEntiendo', {}, 'No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom».');
+    dudas = txt(idioma, 'noEntiendo', {}, 'No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom».');
   }
   const res = { ordenes };
   if (dudas) res.dudas = dudas;

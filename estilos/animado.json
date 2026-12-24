@@ -1,8 +1,10 @@
 {
   "id": "animado",
   "nombre": "Animado",
+  "name": "Animated",
   "autor": "ReelKit",
   "descripcion": "Escenas dibujadas en canvas detrás de la cara o en una tarjeta, en un estilo visual (papel, neón, tiza…). Para contar una historia.",
+  "description": "Scenes drawn on canvas behind the face or on a card, in a visual style (paper, neon, chalk…). For telling a story.",
   "acento": "#7FE3C2",
   "subtitulos": { "estilo": "tres-palabras-karaoke" },
   "zoom": { "cada": "frase", "escala": 1.06, "modo": "suave", "alternar": true, "minimo": 3 },

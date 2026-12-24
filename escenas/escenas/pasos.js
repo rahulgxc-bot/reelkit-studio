@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.pasos = {
     nombre: 'Lista de pasos',
+    name: 'Steps',
     autor: 'ReelKit',
     descripcion: 'Pasos numerados que entran uno a uno, se unen con una línea y se marcan con un check. Para tutoriales, "en 3 pasos", listas y procesos.',
+    description: 'Numbered steps that come in one by one, get joined by a line and ticked off. For tutorials, "in 3 steps", lists and processes.',
     params: { titulo: 'Cómo hacerlo', pasos: ['Graba el vídeo', 'Súbelo al editor', 'Elige un estilo', 'Publica'], cada: 0.7 },
     dibujar(api, t, p) {
       const { zona, pal, ease, clamp, mix, tono, lerp } = api;

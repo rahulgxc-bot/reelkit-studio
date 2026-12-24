@@ -41,7 +41,32 @@ Exporta a 1080×1920 y −14 LUFS, listo para Reels, Shorts y TikTok.
 
 <a href="docs/media/antes-despues.mp4"><img src="docs/media/antes-despues.png" width="540" alt="A la izquierda el vídeo en bruto; a la derecha, el mismo vídeo después de ReelKit Studio"></a>
 
-A la izquierda, la toma en bruto, con sus pausas y algún "eh". A la derecha, lo que ha hecho ReelKit Studio: silencios fuera, subtítulos palabra a palabra, el estilo Viral y dos órdenes escritas ("pon un zoom en el segundo 4" y "palabra gigante GRATIS en el 8"). [Ver el vídeo de 15 s](docs/media/antes-despues.mp4). En la demo no sale ninguna persona real: la voz es una voz de serie de un servicio de texto a voz y las imágenes son escenas animadas del propio ReelKit Studio.
+A la izquierda, la toma en bruto, con sus pausas y algún "eh". A la derecha, lo que ha hecho ReelKit Studio: silencios fuera, subtítulos palabra a palabra, el estilo Viral y dos órdenes escritas en inglés ("add a zoom at second 4" y "giant word FREE at 8"; en español serían "pon un zoom en el segundo 4" y "palabra gigante GRATIS en el 8"). [Ver el vídeo de 15 s](docs/media/antes-despues.mp4). En la demo no sale ninguna persona real: la voz es una voz de serie de un servicio de texto a voz y las imágenes son escenas animadas del propio ReelKit Studio.
+
+## Para qué se usa
+
+- **Consejos diarios en Reels, Shorts y TikTok.** Te grabas hablando un minuto y lo recuperas sin pausas y con subtítulos palabra a palabra, sin saber editar.
+- **Pequeños negocios y autónomos.** Explicar un producto, un servicio o una duda frecuente en un vídeo vertical corto, sin pagar a un editor ni una suscripción.
+- **Profesores y creadores de cursos.** Convertir una explicación corta en un clip con subtítulos. Las escenas animadas (pasos, calendario, crecimiento, antes y después) ayudan a ilustrar la idea.
+- **Creadores en cualquier idioma.** Los subtítulos funcionan en todos los idiomas que entiende Whisper. El panel está en español e inglés.
+- **Vídeos que no puedes subir a ningún sitio.** Trabajos de clientes, productos sin lanzar, vídeos internos: todo pasa en tu ordenador. No sale nada salvo que añadas una clave opcional y pidas tú una función en la nube.
+- **Quien usa Claude Code.** Editar hablando ("corta los 3 primeros segundos y pon un zoom cuando digo el precio") y ver cada cambio en el panel.
+
+## Tu primer reel, paso a paso
+
+1. **Instala** con el comando de una línea de arriba. Crea un acceso directo **ReelKit Studio**: ábrelo y el panel sale en el navegador, en `http://127.0.0.1:4777`.
+2. **Bienvenida.** La primera vez comprueba FFmpeg, Chrome y Whisper, te ofrece las claves opcionales y te hace tres preguntas rápidas (ritmo, música y tamaño de subtítulos). Las claves te las puedes saltar.
+3. **Vídeo nuevo.** Arrastra un vídeo o varios clips; se unen en el orden que elijas. Pega el guion si lo tienes: los nombres salen bien escritos y quita mejor las tomas repetidas. Pulsa **Editar vídeo**. Una toma de 40 segundos está lista en 2-3 minutos en un portátil normal.
+4. **Elige estilo.** Las tres versiones se reproducen a la vez. Elige una; la puedes cambiar después.
+5. **Pide cambios.** Escríbelos, o pulsa el micrófono, dilos y vuelve a pulsar: *"en el segundo 12 pon un zoom"*, *"corta del 30 al 35"*, *"baja la música"*, *"palabra gigante GRATIS en el 8"*, *"quita el último efecto"*. Cada cambio aparece en la línea de tiempo. Haz clic en uno y pulsa Supr para quitarlo, `Ctrl+Z` para deshacer y la barra espaciadora para reproducir.
+6. **Exporta.** Pulsa **Exportar** y te da un MP4 de 1080×1920 a −14 LUFS. También se guarda en `~/ReelKit/proyectos/<proyecto>/salida/final.mp4`.
+
+### Extras opcionales
+
+| Generar con IA | Hablar con Claude Code |
+|---|---|
+| <img src="docs/media/ia.png" width="400" alt="Pantalla Generar con IA con recetas de imagen, vídeo y sonido"> | <img src="docs/media/claude.png" width="400" alt="Editor con el chat enviado a Claude Code"> |
+| Con tu clave de APIMart: fotos realistas y b-roll animado corto. Con ElevenLabs: efectos de sonido. El coste sale antes de enviar nada, y lo que pase de tu límite te pide confirmación. | Manda el chat a tu propia sesión de Claude Code y edita el reel con las herramientas de ReelKit Studio. Experimental: mira [docs/PROBAR-CHAT-CLAUDE.md](docs/PROBAR-CHAT-CLAUDE.md). |
 
 ## Por qué ReelKit Studio
 
@@ -59,7 +84,7 @@ Datos de la competencia a diciembre de 2026; mira sus webs para los planes actua
 ## Qué hace
 
 - **Quita silencios**: corta las pausas de más de 0,28 s y deja un poco de aire para que no suene a tijeretazo. También quita tomas repetidas y arranques en falso.
-- **Subtítulos palabra a palabra**: 4 estilos (dos palabras en blanco, pop, karaoke y caja de color), con las palabras clave en color. [Míralos todos](docs/GALERIA.md).
+- **Subtítulos palabra a palabra**: 7 estilos (dos palabras en blanco, una palabra, pop viral, karaoke, caja de color, marcador y minimal en minúsculas), con las palabras clave en color. [Míralos todos](docs/GALERIA.md).
 - **3 montajes para elegir**: Limpio, Viral y Animado. Cada uno es un JSON que puedes copiar y cambiar.
 - **Edición con tiempos**: "12", "12,5", "0:12" o "1:05". Zooms, cortes, volumen, efectos, sonidos, escenas y música. Con deshacer y rehacer.
 - **Órdenes por voz**: se graban en el navegador y se transcriben con Whisper en tu ordenador.

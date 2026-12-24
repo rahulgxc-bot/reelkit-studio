@@ -5,6 +5,9 @@ import { describir, iconoOrden, nombreEvento } from '../editor/describir.js';
 import { crearLineaTiempo } from '../editor/linea-tiempo.js';
 import { crearMicrofono } from '../editor/microfono.js';
 
+// Tiempo que se espera la respuesta de Claude Code antes de ofrecer copiar la orden (el texto lo enseña).
+const ESPERA_CLAUDE = 180000;
+
 export async function montar(raiz, [id], { ir, estado }) {
   let datos = await api.get(`/api/proyectos/${id}`);
   if (!datos.plan || !datos.proyecto?.estilo) { ir(`/estilos/${id}`); return () => {}; }
@@ -96,7 +99,7 @@ export async function montar(raiz, [id], { ir, estado }) {
     const boton = h('button', { class: 'btn peq', type: 'button', onclick: () => copiar(textoParaClaude(m.texto), boton) }, icono('copiar'), t('claude.copiarOrden'));
     const botonCmd = h('button', { class: 'btn icono fantasma peq', type: 'button', title: t('app.copiar'), 'aria-label': t('app.copiar'), onclick: () => copiar(COMANDO_CANAL, botonCmd) }, icono('copiar'));
     return h('div', { class: 'msg pista-claude' },
-      h('strong', {}, m.motivo === 'sin-respuesta' ? t('claude.sinRespuesta') : m.motivo === 'duda' ? t('claude.pistaDuda') : t('claude.sinCanal')),
+      h('strong', {}, m.motivo === 'sin-respuesta' ? t('claude.sinRespuesta', { s: ESPERA_CLAUDE / 1000 }) : m.motivo === 'duda' ? t('claude.pistaDuda') : t('claude.sinCanal')),
       h('p', {}, t('claude.pistaAyuda')),
       boton,
       h('p', { class: 'cmd-ayuda' }, t('claude.pistaCanal')),
@@ -119,7 +122,7 @@ export async function montar(raiz, [id], { ir, estado }) {
         const i = chat.indexOf(item);
         if (i >= 0) chat.splice(i, 1, { tipo: 'pista', texto, motivo: 'sin-respuesta', id: r.id });
         pintarChat(); guardarChat();
-      }, 180000)); // Claude puede tardar si usa varias herramientas; una respuesta tardía quita la tarjeta igualmente.
+      }, ESPERA_CLAUDE)); // Claude puede tardar si usa varias herramientas; una respuesta tardía quita la tarjeta igualmente.
     } catch (e) {
       chat.push({ tipo: 'pista', texto, motivo: 'sin-canal' });
       pintarChat(); guardarChat();
@@ -342,7 +345,7 @@ export async function montar(raiz, [id], { ir, estado }) {
     }
     if (a.tipo === 'plan') {
       const n = Number(d.ordenes) || 0;
-      chat.push({ tipo: 'claude-cambio', texto: n ? t('claude.cambioPlan', { n }) : t('claude.cambioPlanUno') });
+      chat.push({ tipo: 'claude-cambio', texto: n > 1 ? t('claude.cambioPlan', { n }) : t('claude.cambioPlanUno') });
       pintarChat(); guardarChat();
       recargar();
     } else if (a.tipo === 'estilo' || a.tipo === 'proyecto') {
@@ -360,9 +363,12 @@ export async function montar(raiz, [id], { ir, estado }) {
   const quitarGlobales = [
     escucharGlobal('claude', (r) => {
       if (r.proyecto && r.proyecto !== id) return;
-      const espera = chat.find((m) => m.tipo === 'claude-espera' && m.id === r.chat_id);
-      clearTimeout(esperas.get(r.chat_id));
-      esperas.delete(r.chat_id);
+      // Si Claude responde con el chat_id de un mensaje ya contestado (pasa), la respuesta es del más antiguo que espera.
+      const espera = chat.find((m) => m.tipo === 'claude-espera' && m.id === r.chat_id)
+        || chat.find((m) => m.tipo === 'claude-espera');
+      const idEspera = espera ? espera.id : r.chat_id;
+      clearTimeout(esperas.get(idEspera));
+      esperas.delete(idEspera);
       // Una respuesta tardía sustituye a la pista de "no contesta".
       if (espera) chat.splice(chat.indexOf(espera), 1);
       const pista = chat.find((m) => m.tipo === 'pista' && m.motivo === 'sin-respuesta' && m.id === r.chat_id);

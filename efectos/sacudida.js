@@ -5,8 +5,10 @@ const num = (v, d, a, b) => { const n = Number(v); return Number.isFinite(n) ? M
 export default {
   id: 'sacudida',
   nombre: 'Sacudida',
+  name: 'Shake',
   autor: 'ReelKit',
   descripcion: 'Temblor corto de la cámara, como un golpe. Úsalo poco.',
+  description: 'A short camera shake, like a hit. Use it sparingly.',
   capa: 'camara',
   durPorDefecto: 0.35,
   params: {

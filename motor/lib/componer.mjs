@@ -11,10 +11,11 @@
 import { mkdirSync, writeFileSync, copyFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
 import { createRequire } from 'node:module';
-import { R, esc, r3, log } from './util.mjs';
+import { R, esc, r3, log, clamp } from './util.mjs';
 import { cargarEfectos, estiloSubtitulos, paramsDe } from './catalogo.mjs';
 import { palabrasFinales } from './linea.mjs';
 import { escenaHtml, cssEscenas } from './puentes.mjs';
+import { ESCALA_MIN, ESCALA_MAX } from './gustos.mjs';
 
 const W = 1080, H = 1920;
 const require = createRequire(import.meta.url);
@@ -56,6 +57,24 @@ export function gruposSubtitulos(palabras, conf) {
 
 const color = (c, acento) => (!c || c === 'acento' ? acento : c);
 
+/** Multiplica todas las medidas en px de un CSS (tamaño de letra, trazo, huecos, rellenos, sombras) por k. */
+export const escalarPx = (css, k) => String(css || '').replace(/(-?\d*\.?\d+)px\b/g, (_, n) => `${+(Number(n) * k).toFixed(2)}px`);
+
+/**
+ * Estilo de subtítulos del plan con su tamaño (plan.subtitulos.escala, 0,6-1,6) y si se ven (plan.subtitulos.visibles).
+ * Lo usan la composición (render final y tramos de diseño) y la previa ligera (ASS): así las dos salen igual.
+ * Con la letra más grande, los grupos llevan menos letras (si no, casi siempre irían en dos filas).
+ */
+export function confSubtitulos(plan) {
+  const base = estiloSubtitulos(plan.subtitulos?.estilo || 'dos-palabras-blanco');
+  const escala = clamp(Number(plan.subtitulos?.escala) || 1, ESCALA_MIN, ESCALA_MAX);
+  const visibles = plan.subtitulos?.visibles !== false;
+  if (escala === 1) return { sub: base, escala, visibles };
+  const sub = { ...base, css: escalarPx(base.css, escala) };
+  if (escala > 1) sub.maxCaracteres = Math.max(6, Math.round((base.maxCaracteres ?? 16) / escala));
+  return { sub, escala, visibles };
+}
+
 /** Golpe de escala máximo de la palabra que suena en "pop-palabra" (si hay sitio a los lados). */
 export const POP_PALABRA = 1.25;
 
@@ -68,9 +87,9 @@ export const POP_PALABRA = 1.25;
  *    la escala se reparte según el sitio libre a cada lado. Así una palabra que salta no pisa a la de al lado.
  * Usa medidas de maquetación (offsetLeft/offsetWidth), que no cambian con las transformaciones de GSAP.
  */
-export function jsAjustes(W) {
+export function jsAjustes(W, H = 1920) {
   return `
-  var RK_W = ${W}, RK_MARGEN = 30;
+  var RK_W = ${W}, RK_H = ${H}, RK_MARGEN = 30, RK_MARGEN_V = 48;
   function rkX(el) { var x = 0; while (el && el.id !== 'root') { x += el.offsetLeft; el = el.offsetParent; } return x; }
   function rkY(el) { var y = 0; while (el && el.id !== 'root') { y += el.offsetTop; el = el.offsetParent; } return y; }
   function rkTrazo(el) { return parseFloat(getComputedStyle(el).webkitTextStrokeWidth) || 0; }
@@ -85,6 +104,15 @@ export function jsAjustes(W) {
     for (var j = 0; j < pals.length; j++) {
       var p = pals[j], caja = p.parentNode.offsetWidth - rkTrazo(p);
       if (caja > 0 && p.offsetWidth > caja) p.style.fontSize = (parseFloat(getComputedStyle(p).fontSize) * caja / p.offsetWidth).toFixed(2) + 'px';
+    }
+    // un grupo que por su tamaño (escala) o su altura (posicionY) se saldría por arriba o por abajo se mete dentro
+    var gs = document.querySelectorAll('#rk-subs .rk-sub');
+    for (var k = 0; k < gs.length; k++) {
+      var g = gs[k], ch = g.children, y0 = Infinity, y1 = -Infinity;
+      for (var c = 0; c < ch.length; c++) { if (!ch[c].offsetHeight) continue; var yy = rkY(ch[c]); y0 = Math.min(y0, yy); y1 = Math.max(y1, yy + ch[c].offsetHeight); }
+      if (!isFinite(y0)) continue;
+      var d = y0 < RK_MARGEN_V ? RK_MARGEN_V - y0 : (y1 > RK_H - RK_MARGEN_V ? RK_H - RK_MARGEN_V - y1 : 0);
+      if (d) g.style.top = d.toFixed(1) + 'px';
     }
   }
   function rkMedirPop(el) {
@@ -168,10 +196,11 @@ export async function componer({ plan, palabras, cara = {}, dirComp }) {
   const D = plan.duracion;
   const acento = plan.acento || '#FFD84D';
   const efectos = await cargarEfectos();
-  const sub = estiloSubtitulos(plan.subtitulos?.estilo || 'dos-palabras-blanco');
+  const { sub, visibles } = confSubtitulos(plan);
   const claves = new Set((plan.subtitulos?.claves || []).map((c) => String(c).toLowerCase()));
   const finales = palabrasFinales(palabras, plan.tramos).map((w) => ({ ...w, _n: w.texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]/g, '') }));
-  const grupos = gruposSubtitulos(finales, sub);
+  // ocultos (orden "quita los subtítulos"): sin grupos; las palabras siguen ahí para los efectos que las usan
+  const grupos = visibles ? gruposSubtitulos(finales, sub) : [];
   const posY = plan.subtitulos?.posicionY ?? 0.7;
   const fc = { x: Math.round((cara.x ?? 0.5) * W), y: Math.round((cara.y ?? 0.4) * H), alto: Math.round((cara.alto ?? 0.2) * H) };
 
@@ -293,7 +322,7 @@ ${encima.join('\n')}
 </div>
 <script>
 (function () {
-${jsAjustes(W)}
+${jsAjustes(W, H)}
   var tl = gsap.timeline({ paused: true });
 ${jsEfectos.join('\n')}
 ${jsSubtitulos(grupos, sub, claves, acento)}

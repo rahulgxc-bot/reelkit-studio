@@ -2,10 +2,10 @@
   "name": "reelkit",
   "displayName": "ReelKit Studio",
   "version": "0.1.0",
-  "description": "Edita reels hablando con tu Claude Code: quita silencios, subtítulos palabra a palabra, 3 estilos, zooms, efectos, escenas y música. Gratis y en local, con panel en directo. / Edit short vertical videos by talking to Claude Code, free and local.",
+  "description": "Edit reels by talking to your Claude Code: removes silences, word-by-word subtitles, 3 styles, zooms, effects, scenes and music. Free and local, with a live panel. / Edita reels hablando con tu Claude Code, gratis y en local.",
   "author": { "name": "ReelKit Studio" },
   "license": "MIT",
-  "keywords": ["video", "reels", "shorts", "tiktok", "editor", "subtitulos", "whisper", "ffmpeg"],
+  "keywords": ["video", "reels", "shorts", "tiktok", "editor", "subtitles", "subtitulos", "whisper", "ffmpeg"],
   "mcpServers": {
     "reelkit": {
       "command": "node",

@@ -349,7 +349,7 @@ export class ColaApimart extends EventEmitter {
       this._cambio(t, { estado: 'hecha', terminada: Date.now(), error: undefined });
     } catch (e) {
       if (e.codigo === 'cancelada') return;
-      this._cambio(t, { estado: 'fallida', error: { ...errorPublico(e), mensaje: `No se pudo descargar el resultado (ya está pagado: pulsa reintentar). ${e.message}` } });
+      this._cambio(t, { estado: 'fallida', error: { ...errorPublico(e), descarga: true, mensaje: `No se pudo descargar el resultado (ya está pagado: pulsa reintentar). ${e.message}` } });
     }
   }
 

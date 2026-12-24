@@ -1,53 +1,53 @@
-# Rendimiento: Whisper en CPU
+# Performance: Whisper on CPU
 
-Medido el 22/12/2026 en un PC de 6 núcleos (12 hilos), sin GPU, con faster-whisper 1.2.1 (int8) y un vídeo de
-42 s en español (105 palabras). «Transcribir» es solo la transcripción; «total» es lo que tarda el motor de verdad
-(extraer el audio, arrancar Python, cargar el modelo y transcribir).
+Measured on 2026-12-22 on a 6-core (12-thread) PC, no GPU, with faster-whisper 1.2.1 (int8) and a 42 s video
+in Spanish (105 words). "Transcribe" is the transcription alone; "total" is what the engine really takes
+(extract the audio, start Python, load the model and transcribe).
 
-## Opciones probadas (modelo ya cargado)
+## Options tested (model already loaded)
 
-| Configuración | Transcribir | Palabras distintas* | Inicio de palabra, p95 / máx.* |
+| Configuration | Transcribe | Different words* | Word start, p95 / max* |
 |---|---|---|---|
-| small, beam 5, int8, 4 hilos (lo de antes) | 15,8 s | — | — |
-| small, beam 5, **float32** | 19,6 s | 0 | 20 / 40 ms |
-| small, beam 5, 6 hilos | 14,7 s | 0 | 0 / 0 ms |
-| small, beam 5, 12 hilos | 19,9 s | 0 | 0 / 0 ms |
-| small, beam 5, vad_filter | 14,0 s | 1 | 20 / 80 ms |
-| small, beam 3, 6 hilos | 12,8 s | 0 | 20 / 520 ms |
-| small, beam 1, 6 hilos | 11,0 s | 1 | 60 / 500 ms |
-| small, beam 1, num_workers 2 | 12,8 s | 1 | 60 / 500 ms |
-| **small, beam 1, por lotes (VAD, batch 8), 6 hilos** | **9,7 s** | **0** | 40 / 500 ms |
-| base, beam 5 | 7,1 s | 8 | 380 / 680 ms |
-| base, beam 1, 6 hilos | 4,0 s | 8 | 200 / 600 ms |
-| medium, beam 5, 6 hilos | 41,8 s | 3 | 300 / 580 ms |
+| small, beam 5, int8, 4 threads (the old default) | 15.8 s | — | — |
+| small, beam 5, **float32** | 19.6 s | 0 | 20 / 40 ms |
+| small, beam 5, 6 threads | 14.7 s | 0 | 0 / 0 ms |
+| small, beam 5, 12 threads | 19.9 s | 0 | 0 / 0 ms |
+| small, beam 5, vad_filter | 14.0 s | 1 | 20 / 80 ms |
+| small, beam 3, 6 threads | 12.8 s | 0 | 20 / 520 ms |
+| small, beam 1, 6 threads | 11.0 s | 1 | 60 / 500 ms |
+| small, beam 1, num_workers 2 | 12.8 s | 1 | 60 / 500 ms |
+| **small, beam 1, batched (VAD, batch 8), 6 threads** | **9.7 s** | **0** | 40 / 500 ms |
+| base, beam 5 | 7.1 s | 8 | 380 / 680 ms |
+| base, beam 1, 6 threads | 4.0 s | 8 | 200 / 600 ms |
+| medium, beam 5, 6 threads | 41.8 s | 3 | 300 / 580 ms |
 
-\* Contra lo de antes (small, beam 5). Las diferencias de tiempo de hasta 0,5 s van en los dos sentidos (en unas
-palabras el beam 5 pega el inicio al final de la palabra anterior). Para no depender de una referencia, se midió
-también cuánto silencio hay al principio de cada palabra según la energía del audio: 20 ms de media con lo de antes,
-21 ms con «equilibrada»; 5 palabras con más de 150 ms en los dos casos. Es decir, los tiempos no empeoran.
+\* Compared with the old default (small, beam 5). Timing differences of up to 0.5 s go both ways (on some
+words beam 5 sticks the start to the end of the previous word). To avoid depending on a reference, we also measured
+how much silence there is at the start of each word based on audio energy: 20 ms on average with the old default,
+21 ms with `equilibrada`; 5 words over 150 ms in both cases. In other words, timings do not get worse.
 
-- `int8` ya era lo que se usaba en CPU; `float32` es más lento y da lo mismo.
-- Más hilos no es mejor: con los 12 hilos lógicos va más lento que con los 6 núcleos físicos.
-- `num_workers` solo sirve para transcribir varios archivos a la vez; con uno, no ayuda.
-- `base` es 3-4 veces más rápido, pero se equivoca en nombres propios y alguna frase («con IA» → «confía»).
-- `medium` tarda casi 3 veces más y no mejora los tiempos por palabra.
+- `int8` was already what we used on CPU; `float32` is slower and gives the same result.
+- More threads is not better: with the 12 logical threads it is slower than with the 6 physical cores.
+- `num_workers` only helps when transcribing several files at once; with one file, it does not help.
+- `base` is 3-4 times faster, but it gets proper names and some phrases wrong (Spanish «con IA» → «confía»).
+- `medium` takes almost 3 times longer and does not improve word timings.
 
-## Perfiles (`config.json` → `whisper.calidad`, o Ajustes en el panel)
+## Profiles (`config.json` → `whisper.calidad`, or Settings in the panel)
 
-| Calidad | Qué es | Total (motor, 42 s de vídeo) |
+| Quality | What it is | Total (engine, 42 s video) |
 |---|---|---|
-| `rapida` | base, beam 1, por lotes con VAD | 8,3-9,0 s |
-| `equilibrada` (por defecto) | small, beam 1, por lotes con VAD | 17,5-18,4 s |
-| `maxima` | small, beam 5, secuencial (la de antes) | 22,3-22,9 s |
-| antes de este cambio | small, beam 5, 4 hilos | 24,1-24,7 s |
+| `rapida` | base, beam 1, batched with VAD | 8.3-9.0 s |
+| `equilibrada` (default) | small, beam 1, batched with VAD | 17.5-18.4 s |
+| `maxima` | small, beam 5, sequential (the old default) | 22.3-22.9 s |
+| before this change | small, beam 5, 4 threads | 24.1-24.7 s |
 
-Los hilos son los núcleos físicos (hasta 8); se pueden fijar con `whisper.hilos`. `whisper.modelo` sigue valiendo
-para forzar un modelo. Las órdenes de voz usan siempre `rapida` con `whisper.modeloRapido` (base).
+Threads are the physical cores (up to 8); you can set them with `whisper.hilos`. `whisper.modelo` still works
+to force a model. Voice commands always use `rapida` with `whisper.modeloRapido` (base).
 
-Los 94 s que se vieron en una prueba anterior para este mismo vídeo fueron con la CPU ocupada por otros renders.
+The 94 s seen in an earlier test with this same video happened while the CPU was busy with other renders.
 
-## Idioma
+## Language
 
-El `idioma` de arriba del `config.json` es el de la interfaz del panel. El del audio va en `whisper.idioma`
-(`auto` por defecto). Antes eran el mismo campo: con el panel en inglés, Whisper transcribía en inglés un vídeo en
-español.
+The top-level `idioma` in `config.json` is the panel interface language. The audio language goes in `whisper.idioma`
+(`auto` by default). They used to be the same field: with the panel in English, Whisper transcribed a Spanish
+video as English.

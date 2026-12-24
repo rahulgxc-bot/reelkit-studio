@@ -73,24 +73,25 @@ const ARREGLOS = {
   linux: { ffmpeg: 'sudo apt install ffmpeg', chrome: 'sudo apt install chromium', whisper: 'python3 -m pip install -U faster-whisper' },
 };
 
-export async function doctor() {
+export async function doctor({ idioma = 'es' } = {}) {
   const a = ARREGLOS[process.platform] || ARREGLOS.linux;
   const checks = [];
+  const T = (es, en) => (idioma === 'en' ? en : es);
   const ffmpeg = hay('ffmpeg');
-  checks.push({ id: 'ffmpeg', nombre: 'FFmpeg', ok: !!ffmpeg, detalle: ffmpeg ? ffmpeg.replace(/ Copyright.*/, '') : 'No está instalado o no está en el PATH.', arreglo: ffmpeg ? null : a.ffmpeg });
+  checks.push({ id: 'ffmpeg', nombre: 'FFmpeg', ok: !!ffmpeg, detalle: ffmpeg ? ffmpeg.replace(/ Copyright.*/, '') : T('No está instalado o no está en el PATH.', 'Not installed or not in your PATH.'), arreglo: ffmpeg ? null : a.ffmpeg });
   const ffprobe = hay('ffprobe');
-  checks.push({ id: 'ffprobe', nombre: 'FFprobe', ok: !!ffprobe, detalle: ffprobe ? 'Viene con FFmpeg.' : 'Viene con FFmpeg: instálalo y se arregla solo.', arreglo: ffprobe ? null : a.ffmpeg });
+  checks.push({ id: 'ffprobe', nombre: 'FFprobe', ok: !!ffprobe, detalle: ffprobe ? T('Viene con FFmpeg.', 'Comes with FFmpeg.') : T('Viene con FFmpeg: instálalo y se arregla solo.', 'Comes with FFmpeg: install it and this fixes itself.'), arreglo: ffprobe ? null : a.ffmpeg });
   const nav = rutaNavegador();
-  checks.push({ id: 'chrome', nombre: 'Chrome, Chromium o Edge', ok: !!nav, detalle: nav ? 'Se usa para dibujar subtítulos y animaciones.' : 'Hace falta un navegador Chromium para renderizar.', arreglo: nav ? null : a.chrome });
+  checks.push({ id: 'chrome', nombre: T('Chrome, Chromium o Edge', 'Chrome, Chromium or Edge'), ok: !!nav, detalle: nav ? T('Se usa para dibujar subtítulos y animaciones.', 'Used to draw captions and animations.') : T('Hace falta un navegador Chromium para renderizar.', 'A Chromium browser is needed to render.'), arreglo: nav ? null : a.chrome });
   const py = process.platform === 'win32' ? 'python' : 'python3';
   const w = spawnSync(py, ['-c', "import importlib.util as u;print('faster-whisper' if u.find_spec('faster_whisper') else ('openai-whisper' if u.find_spec('whisper') else ''))"], { encoding: 'utf8', windowsHide: true, timeout: 10000 });
   const whisper = (w.stdout || '').trim();
-  checks.push({ id: 'whisper', nombre: 'Whisper local', ok: !!whisper, detalle: whisper ? `Transcribe en tu PC con ${whisper}.` : 'Sin Whisper no se puede transcribir en local (o pon una clave de OpenAI).', arreglo: whisper ? null : a.whisper });
+  checks.push({ id: 'whisper', nombre: T('Whisper local', 'Local Whisper'), ok: !!whisper, detalle: whisper ? T(`Transcribe en tu PC con ${whisper}.`, `Transcribes on your computer with ${whisper}.`) : T('Sin Whisper no se puede transcribir en local (o pon una clave de OpenAI).', "Without Whisper you can't transcribe locally (or add an OpenAI key)."), arreglo: whisper ? null : a.whisper });
   const gpu = hay('nvidia-smi', ['--query-gpu=name', '--format=csv,noheader']);
-  checks.push({ id: 'gpu', nombre: 'GPU NVIDIA', ok: !!gpu, opcional: true, detalle: gpu ? `${gpu}: Whisper irá rápido.` : 'Opcional. Sin GPU, Whisper va en el procesador y tarda más.', arreglo: null });
+  checks.push({ id: 'gpu', nombre: T('GPU NVIDIA', 'NVIDIA GPU'), ok: !!gpu, opcional: true, detalle: gpu ? T(`${gpu}: Whisper irá rápido.`, `${gpu}: Whisper will be fast.`) : T('Opcional. Sin GPU, Whisper va en el procesador y tarda más.', 'Optional. Without a GPU, Whisper runs on the CPU and takes longer.'), arreglo: null });
   const claves = leerConfig().claves;
-  for (const [id, nombre] of [['openai', 'Clave de OpenAI'], ['elevenlabs', 'Clave de ElevenLabs'], ['apimart', 'Clave de APIMart']]) {
-    if (claves[id]) checks.push({ id: `clave-${id}`, nombre, ok: true, opcional: true, detalle: 'Configurada (no se ha comprobado contra el servicio en modo de prueba).', arreglo: null });
+  for (const [id, marca] of [['openai', 'OpenAI'], ['elevenlabs', 'ElevenLabs'], ['apimart', 'APIMart']]) {
+    if (claves[id]) checks.push({ id: `clave-${id}`, nombre: T(`Clave de ${marca}`, `${marca} key`), ok: true, opcional: true, detalle: T('Configurada (no se ha comprobado contra el servicio en modo de prueba).', 'Set up (not checked against the service in test mode).'), arreglo: null });
   }
   await espera(400);
   return { checks };
@@ -159,7 +160,7 @@ function planFalso(estilo, dur, palabras, gustos) {
     subtitulos: { estilo: estilo === 'limpio' ? 'dos-palabras-blanco' : estilo === 'viral' ? 'palabra-a-palabra-color' : 'caja-suave', posicionY: 0.7, claves },
     eventos: ev,
     audio: {
-      musica: gustos?.musica?.activa === false ? { genero: 'ninguna', volumenDb: ritmoDb, fundidoFinal: 1.5 } : { genero: estilo === 'viral' ? 'electronica' : gustos?.musica?.genero || 'lofi', volumenDb: ritmoDb, fundidoFinal: 1.5 },
+      musica: gustos?.musica?.activa === false ? { genero: 'ninguna', volumenDb: ritmoDb, fundidoFinal: 1.5 } : { genero: gustos?.musica?.genero && gustos.musica.genero !== 'estilo' ? gustos.musica.genero : estilo === 'viral' ? 'electronica' : 'lofi', volumenDb: ritmoDb, fundidoFinal: 1.5 },
       voz: { ganancia: 0 },
       sfx: { ganancia: 0 },
     },

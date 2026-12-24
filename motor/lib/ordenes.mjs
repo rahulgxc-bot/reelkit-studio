@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { r3, clamp, probe } from './util.mjs';
 import { cargarEfectos, paramsDe, ID_SEGURO, textoSeguro } from './catalogo.mjs';
 import { cortar, duracionDe } from './linea.mjs';
+import { ESCALA_MIN, ESCALA_MAX } from './gustos.mjs';
 
 const seg = (x) => `${String(r3(x)).replace('.', ',')} s`;
 const num = (x, nombre) => { const n = Number(x); if (!Number.isFinite(n)) throw new Error(`Falta "${nombre}" o no es un número`); return n; };
@@ -167,8 +168,24 @@ export async function aplicar(planOriginal, orden, ctx = {}) {
         if (!Array.isArray(p.claves)) throw new Error('claves tiene que ser una lista de palabras');
         nuevo.claves = p.claves.slice(0, 100).map((c) => textoSeguro(c, 50).trim()).filter(Boolean);
       }
+      // tamaño: escala = el tamaño nuevo (el intérprete ya la calcula sobre la actual: actual × 1,15 o ÷ 1,15);
+      // factor = relativo a la actual. Siempre entre ESCALA_MIN y ESCALA_MAX (los dos renderizadores lo respetan).
+      const escala0 = clamp(Number(plan.subtitulos?.escala) || 1, ESCALA_MIN, ESCALA_MAX);
+      if (p.escala !== undefined || p.factor !== undefined) {
+        const k = p.escala !== undefined ? Number(p.escala) : escala0 * Number(p.factor);
+        if (!Number.isFinite(k) || k <= 0) throw new Error(`${p.escala !== undefined ? 'escala' : 'factor'} tiene que ser un número mayor que 0 (escala de ${ESCALA_MIN} a ${ESCALA_MAX})`);
+        nuevo.escala = r3(clamp(k, ESCALA_MIN, ESCALA_MAX));
+      }
+      if (p.visibles !== undefined) nuevo.visibles = !(p.visibles === false || p.visibles === 'false' || p.visibles === 0);
       plan.subtitulos = nuevo;
       const partes = [];
+      if (p.visibles !== undefined) partes.push(nuevo.visibles ? 'visibles' : 'ocultos');
+      if (nuevo.escala !== undefined && (p.escala !== undefined || p.factor !== undefined)) {
+        const x = `×${String(nuevo.escala).replace('.', ',')}`;
+        if (nuevo.escala > escala0) partes.push(`más grandes (${x})`);
+        else if (nuevo.escala < escala0) partes.push(`más pequeños (${x})`);
+        else partes.push(`ya están al tamaño ${nuevo.escala >= ESCALA_MAX ? 'máximo' : nuevo.escala <= ESCALA_MIN ? 'mínimo' : 'pedido'} (${x})`);
+      }
       if (p.estilo) partes.push(`estilo ${nuevo.estilo}`);
       if (p.posicionY !== undefined) partes.push(`al ${Math.round(nuevo.posicionY * 100)} % de alto`);
       if (p.claves) partes.push(`${nuevo.claves.length} palabras clave`);
@@ -204,6 +221,8 @@ export async function aplicar(planOriginal, orden, ctx = {}) {
       const p = orden.params || {};
       const m = { ...plan.audio.musica };
       if (p.genero !== undefined) m.genero = idSeguro(p.genero, 'genero');
+      // pedir un género vuelve a encender la música (aunque estuviera apagada en los gustos o por no haber voz)
+      if (p.genero !== undefined && m.genero !== 'ninguna' && p.activa === undefined) delete m.activa;
       if (p.activa !== undefined) m.activa = p.activa !== false;
       if (p.volumenDb !== undefined) m.volumenDb = p.volumenDb === null ? null : r3(numEn(p.volumenDb, -17.5, -40, -6));
       if (p.bpm !== undefined) m.bpm = Math.round(numEn(p.bpm, 100, 50, 200));

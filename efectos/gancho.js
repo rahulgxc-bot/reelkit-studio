@@ -11,8 +11,10 @@ const num = (v, d, a, b) => { const n = Number(v); return Number.isFinite(n) ? M
 export default {
   id: 'gancho',
   nombre: 'Gancho de pecho',
+  name: 'Hook',
   autor: 'ReelKit',
   descripcion: 'Titular de 3-5 palabras que entra palabra a palabra con la voz, con golpe de escala. Para los primeros segundos.',
+  description: 'A 3-5 word headline that comes in word by word with the voice, with a scale punch. For the first seconds.',
   capa: 'encima',
   durPorDefecto: 2,
   params: {

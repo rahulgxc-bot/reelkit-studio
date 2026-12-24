@@ -1,8 +1,10 @@
 {
   "id": "minimal-minusculas",
   "nombre": "Minimal en minúsculas",
+  "name": "Minimal lowercase",
   "autor": "ReelKit",
   "descripcion": "Hasta 3 palabras en minúsculas, más pequeñas y limpias, que aparecen con un fundido suave. Para vídeos calmados, de estética o de marca personal.",
+  "description": "Up to three lowercase words, smaller and cleaner, fading in softly. For calm, aesthetic or personal-brand videos.",
   "palabrasMax": 3,
   "maxCaracteres": 24,
   "mayusculas": false,

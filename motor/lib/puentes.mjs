@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { R, H, ffmpegAsync, log, hash } from './util.mjs';
+import { generoMusica } from './gustos.mjs';
 
 async function importar(rel) {
   const ruta = R(...rel.split('/'));
@@ -144,7 +145,7 @@ export async function generarMusica({ genero, bpm, duracion, semilla = 1 }) {
   const m = await moduloSonido();
   if (m?.generarMusica) {
     try {
-      let g = genero;
+      let g = generoMusica(genero); // "electronica", "ambiente"… (panel y órdenes) → los géneros de sonido/
       if (m.listarGeneros) {
         const lista = (await m.listarGeneros()).map((x) => (typeof x === 'string' ? x : x.id));
         if (lista.length && !lista.includes(g)) g = lista[hash(String(genero)) % lista.length];

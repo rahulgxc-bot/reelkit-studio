@@ -1,8 +1,10 @@
 {
   "id": "dos-palabras-blanco",
   "nombre": "Dos palabras, blanco",
+  "name": "Two words, white",
   "autor": "ReelKit",
   "descripcion": "El clásico: 1-2 palabras en blanco grueso con contorno negro y las palabras clave en color. Entra con un pequeño bote.",
+  "description": "The classic: one or two words in thick white with a black outline, keywords in color. Comes in with a small bounce.",
   "palabrasMax": 2,
   "maxCaracteres": 16,
   "mayusculas": true,

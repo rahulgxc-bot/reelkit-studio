@@ -1,8 +1,10 @@
 {
   "id": "marcador",
   "nombre": "Marcador",
+  "name": "Highlighter",
   "autor": "ReelKit",
   "descripcion": "Hasta 3 palabras en minúsculas; la que suena se pinta con un trazo de rotulador de color detrás, un poco torcido, como subrayado a mano.",
+  "description": "Up to three lowercase words; the one being spoken gets a slightly crooked colored marker stroke behind it, like a hand-drawn highlight.",
   "palabrasMax": 3,
   "maxCaracteres": 22,
   "mayusculas": false,

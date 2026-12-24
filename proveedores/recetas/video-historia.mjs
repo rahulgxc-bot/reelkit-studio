@@ -14,7 +14,7 @@
 // Las referencias se nombran como las entiende cada modelo: Seedance usa @图片1, @图片2… (según su documentación);
 // MAGI-2, "Image 1", "Image 2"… El orden es el de la lista de imágenes que adjuntas.
 
-import { coste, lista, rellenar } from './_util.mjs';
+import { coste, lista, rellenar, traductor } from './_util.mjs';
 
 export const MAX_CARACTERES = 2600;
 const ESTILO_MOVIL = 'Consumer phone footage with auto everything: auto exposure hunting, auto white balance shifts, slight handheld shake, digital stabilisation wobble, compressed look. Not a film.';
@@ -57,7 +57,8 @@ export default {
   autor: 'ReelKit',
   tipo: 'video',
   campos,
-  construir(valores) {
+  construir(valores, { idioma = 'es' } = {}) {
+    const T = traductor(idioma);
     const v = rellenar(campos, valores);
     const avisos = [];
     const seedance = v.modelo === 'seedance-2.5';
@@ -72,17 +73,17 @@ export default {
         { accion: v.nudo, lente: '50mm', movimiento: 'slow push in', dur: d },
         { accion: v.final, lente: '24mm', movimiento: 'static', dur: Math.max(2, v.duracion - 2 * d) },
       ];
-      avisos.push('No has dado planos: he hecho uno por cada parte de la historia. Mejor si los escribes tú, con un verbo cada uno.');
+      avisos.push(T('No has dado planos: he hecho uno por cada parte de la historia. Mejor si los escribes tú, con un verbo cada uno.', "You gave no shots: I made one for each part of the story. It's better if you write them, with one verb each."));
     }
     for (const [i, p] of planos.entries()) {
       let d = Number(p.dur);
       if (!Number.isFinite(d) || d <= 0) d = 2;
-      if (d < 2) { avisos.push(`Plano ${i + 1}: lo subo a 2 s (más corto, el modelo lo ignora).`); d = 2; }
+      if (d < 2) { avisos.push(T(`Plano ${i + 1}: lo subo a 2 s (más corto, el modelo lo ignora).`, `Shot ${i + 1}: raised to 2 s (any shorter and the model ignores it).`)); d = 2; }
       p.dur = Math.round(d);
-      if (String(p.accion).trim().split(/\s+/).length < 3) avisos.push(`Plano ${i + 1}: describe qué PASA, con un verbo (ej.: "she slams the door").`);
+      if (String(p.accion).trim().split(/\s+/).length < 3) avisos.push(T(`Plano ${i + 1}: describe qué PASA, con un verbo (ej.: "she slams the door").`, `Shot ${i + 1}: describe what HAPPENS, with a verb (e.g. "she slams the door").`));
     }
     let total = planos.reduce((s, p) => s + p.dur, 0);
-    if (total > 30) throw Object.assign(new Error(`Los planos suman ${total} s y el máximo es 30 s.`), { campo: 'planos' });
+    if (total > 30) throw Object.assign(new Error(T(`Los planos suman ${total} s y el máximo es 30 s.`, `The shots add up to ${total} s and the maximum is 30 s.`)), { campo: 'planos', idioma });
     if (total < 4) { planos[planos.length - 1].dur += 4 - total; total = 4; }
 
     // 2) Guion de eventos con tiempos (se arma dentro de bloques() para poder recortarlo si el prompt es largo).
@@ -110,7 +111,7 @@ export default {
     };
     let prompt = bloques();
     for (const r of [0.7, 0.5, 0.35, 0.2, 0.1]) { if (prompt.length <= MAX_CARACTERES) break; prompt = bloques(r); }
-    if (prompt.length > MAX_CARACTERES) avisos.push(`El prompt tiene ${prompt.length} caracteres (recomendado ≤ ${MAX_CARACTERES}). Acorta los planos.`);
+    if (prompt.length > MAX_CARACTERES) avisos.push(T(`El prompt tiene ${prompt.length} caracteres (recomendado ≤ ${MAX_CARACTERES}). Acorta los planos.`, `The prompt is ${prompt.length} characters long (recommended ≤ ${MAX_CARACTERES}). Shorten the shots.`));
 
     const parametros = seedance
       ? { duration: total, resolution: v.borrador ? '480p' : '720p', size: v.formato, generate_audio: true, draft: !!v.borrador }
@@ -118,7 +119,7 @@ export default {
     let costeAprox = coste(v.modelo, parametros, { imagenes: refs.length });
     if (seedance && v.borrador) {
       const final = coste('seedance-2.5', { duration: total, resolution: '1080p' });
-      avisos.push(`Borrador ≈ ${costeAprox} $. Si te gusta, el final a 1080p desde el borrador ≈ ${final} $.`);
+      avisos.push(T(`Borrador ≈ ${costeAprox} $. Si te gusta, el final a 1080p desde el borrador ≈ ${final} $.`, `Draft ≈ ${costeAprox} $. If you like it, the final 1080p version from the draft ≈ ${final} $.`));
     }
     return { prompt, modeloRecomendado: v.modelo, parametros, costeAprox, avisos, duracion: total };
   },

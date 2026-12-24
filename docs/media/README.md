@@ -1,28 +1,44 @@
-# Capturas, GIF y vídeo del README
+# README screenshots, GIF and video
 
-Todo está hecho con ReelKit Studio de verdad (motor real, sin el stub) sobre un vídeo de demo neutro: sin personas reales, sin marcas de terceros y sin datos personales en pantalla.
+Everything here was made with ReelKit Studio itself (the real engine, not the test stub), with the panel in English, on a neutral demo video: no real people, no third-party brands and no personal data on screen.
 
-| Archivo | Qué enseña | Medidas |
+| File | What it shows | Size |
 |---|---|---|
-| `demo.gif` | 12 s del panel: comprobación inicial, los 3 estilos reproduciéndose, dos órdenes escritas ("pon un zoom en el segundo 4", "palabra gigante GRATIS en el 8") y el resultado | 720 px de ancho, 13 fps, ~1,3 MB |
-| `antes-despues.mp4` | El vídeo en bruto y el editado (estilo Viral + las dos órdenes), lado a lado | 1080×1040, 15 s, ~1,2 MB |
-| `antes-despues.png` | Portada de `antes-despues.mp4` (en el README enlaza al vídeo) | 720 px de ancho |
-| `subir.png` | Pantalla de subida con el vídeo cargado y el guion | 1560 px de ancho |
-| `estilos.png` | Los 3 estilos del mismo vídeo | 1560 px de ancho |
-| `editor.png` | Editor con la línea de tiempo y las dos órdenes aplicadas | 1560 px de ancho |
-| `bienvenida.png` | Comprobación del equipo al abrir el panel por primera vez | 1560 px de ancho |
+| `demo.gif` | 12 s of the panel: setup check, the 3 styles playing, two typed commands ("add a zoom at second 4", "giant word FREE at 8") and the result | 720 px wide, 13 fps, ~1.3 MB |
+| `antes-despues.mp4` | The raw video and the edited one (Viral style + the two commands), side by side, labelled BEFORE / AFTER | 1080×1040, 15 s, ~0.9 MB |
+| `antes-despues.png` | Cover for `antes-despues.mp4` (in the README it links to the video) | 720 px wide |
+| `bienvenida.png` | Setup check the first time the panel opens | 1560 px wide |
+| `subir.png` | Upload screen with the clip loaded | 1560 px wide |
+| `estilos.png` | The same video in the 3 styles (Clean, Viral, Animated) | 1560 px wide |
+| `editor.png` | Editor with the timeline and the two commands applied | 1560 px wide |
+| `claude.png` | Editor chat sent to Claude Code over the channel: a real conversation (Claude Code with Sonnet, only the ReelKit MCP tools allowed), one question and one edit | 1560 px wide |
+| `ia.png` | "Generate with AI" with the recipes, in simulated mode (`REELKIT_SIMULADO=1`): nothing is sent or spent and no balance is shown | 1560 px wide |
 
-## Cómo se hizo la demo
+## How the demo was made
 
-- **Voz**: una voz de serie (*premade*) de ElevenLabs que habla español, con el modelo multilingüe. No es una voz clonada ni imita a nadie. El texto (unos 380 caracteres) explica qué es ReelKit Studio, con pausas y algún "eh" para que se vean los cortes.
-- **Imagen**: escenas animadas propias (`escenas/`: reloj, bombilla, hucha, pasos, paisaje y confeti) en estilo acuarela, a 1080×1920, sin subtítulos. Así el "antes" se ve en bruto.
-- **Edición**: con el panel (puerto local), el motor real y Whisper local: procesar, 3 estilos, elegir Viral, dos órdenes escritas y exportar.
-- **GIF**: capturas de puppeteer-core a intervalos reales y montadas con ffmpeg (`palettegen`/`paletteuse`). Las esperas del render van aceleradas. Las rutas locales del equipo se recortan al nombre del archivo antes de capturar.
+- **Voice**: a stock (*premade*) ElevenLabs voice speaking Spanish, with the multilingual model. It is not a cloned voice and does not imitate anyone. The script (about 380 characters) explains what ReelKit Studio is, with pauses and a few "eh"s so the cuts show. That is why the captions are in Spanish; the giant word is "FREE" because the voice says "gratis" there.
+- **Picture**: our own animated scenes (`escenas/`: clock, light bulb, piggy bank, steps, landscape and confetti) in watercolour style, 1080×1920, with no captions, so the "before" really is raw.
+- **Editing**: in the panel, with the real engine and local Whisper: process, 3 styles, pick Viral, two typed commands and export.
 
-Si rehaces algo, mira los fotogramas antes de subirlo: subtítulos limpios, nada cortado y ninguna ruta ni nombre de usuario en pantalla.
+## How to regenerate them
 
-## Límites
+1. Start a panel with a fresh data folder and the interface in English. In `REELKIT_HOME/config.json` put `{ "idioma": "en", "whisper": { "idioma": "es" } }` (the panel language and the audio language are separate settings). Then run `REELKIT_HOME=<folder> REELKIT_PUERTO=<port> REELKIT_SIMULADO=1 npm run panel`. `REELKIT_SIMULADO=1` only affects the AI providers, not the editing engine.
+2. Drive the panel with `puppeteer-core` (the browser from `escenas/navegador.mjs`) at 1300×812 with `deviceScaleFactor: 1.2`, which gives the 1560 px screenshots, and the browser started with `--lang=en-US`. Upload the demo video, wait for the 3 styles, pick Viral, type the two commands, take the screenshots and export.
+3. **GIF**: JPEG screenshots every ~66 ms while the walkthrough runs (welcome, styles, the two commands, playback). The waits for the preview are sped up when the frames are put together (concat list with durations), and then:
+   ```bash
+   ffmpeg -f concat -safe 0 -i lista.txt -vf "fps=13,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" demo.gif
+   ```
+4. **Before/after**: the raw video and the exported reel, each scaled to 540×960, side by side under an 80 px band with the labels in Montserrat Black (`estilos/fuentes/`):
+   ```bash
+   ffmpeg -i raw.mp4 -i edited.mp4 -filter_complex "[0:v]scale=540:960,setsar=1,fps=30[a];[1:v]scale=540:960,setsar=1,fps=30[d];[a][d]hstack=inputs=2,pad=1080:1040:0:80:color=0x0e0e10,drawbox=x=539:y=80:w=2:h=960:color=0x0e0e10:t=fill,drawtext=fontfile=Montserrat-Black.ttf:text='BEFORE · raw':fontsize=40:fontcolor=0xc8c8cc:x=(540-tw)/2:y=(80-th)/2,drawtext=fontfile=Montserrat-Black.ttf:text='AFTER · ReelKit Studio':fontsize=40:fontcolor=0xff5b3a:x=540+(540-tw)/2:y=(80-th)/2[v]" -map "[v]" -map 1:a -t 15 -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k antes-despues.mp4
+   ffmpeg -ss 2.2 -i antes-despues.mp4 -frames:v 1 -vf scale=720:-2 antes-despues.png
+   ```
+5. **Claude Code chat**: as in [`docs/PROBAR-CHAT-CLAUDE.md`](../PROBAR-CHAT-CLAUDE.md), with an MCP config of your own pointing both servers at the same `REELKIT_HOME` and port: `claude --dangerously-load-development-channels server:reelkit-canal --mcp-config <file> --strict-mcp-config --model sonnet --allowedTools mcp__reelkit mcp__reelkit-canal`. Then write in the editor chat with the Claude Code tab selected.
 
-- `npm run revisar` rechaza archivos de más de 5 MB. Todo `docs/media` debería quedarse por debajo de 15 MB.
-- `.gitignore` ignora `*.mp4`, salvo `docs/media/*.mp4`.
-- GitHub no reproduce dentro del README un `.mp4` del repositorio: la portada enlaza al archivo. Si se quiere el reproductor dentro de la página, en la edición web del README se arrastra `antes-despues.mp4` y GitHub lo sube como adjunto (`user-attachments`).
+Before replacing a file, look at the frames: clean captions, nothing cut off, and no local path, Windows user name, key, balance, brand or client on screen. Local paths (the Chrome path and the data folder in the setup check) are cut down to the file name before the screenshots are taken.
+
+## Limits
+
+- `npm run revisar` rejects files over 5 MB. All of `docs/media` should stay under 15 MB (it is ~4 MB now).
+- `.gitignore` ignores `*.mp4`, except `docs/media/*.mp4`.
+- GitHub does not play an `.mp4` from the repository inside the README, so the cover links to the file. To get the player inside the page, drag `antes-despues.mp4` into the README while editing it on the web, and GitHub uploads it as an attachment (`user-attachments`).

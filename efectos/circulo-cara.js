@@ -9,8 +9,10 @@ const color = (v, d) => (/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(String(v ?? ''))
 export default {
   id: 'circulo-cara',
   nombre: 'Cara en círculo',
+  name: 'Face circle',
   autor: 'ReelKit',
   descripcion: 'La cámara se cierra en un círculo con aro (la cara sigue hablando) y deja la pantalla libre detrás. Va con escenas en modo "completa".',
+  description: 'The camera closes into a ringed circle (the face keeps talking) and frees up the screen behind it. Goes with scenes in "completa" mode.',
   capa: 'camara',
   durPorDefecto: 3.5,
   params: {

@@ -56,7 +56,7 @@ const bajoDe = (raiz) => { const pc = ((raiz % 12) + 12) % 12; return 36 + pc + 
 // ---------- géneros ----------
 export const GENEROS = {
   lofi: {
-    nombre: 'Lofi', autor: 'ReelKit', descripcion: 'Piano eléctrico cálido, bombo y caja polvorientos, vinilo y swing. Para hablar con calma.',
+    nombre: 'Lofi', autor: 'ReelKit', descripcion: 'Piano eléctrico cálido, bombo y caja polvorientos, vinilo y swing. Para hablar con calma.', description: 'Warm electric piano, dusty kick and snare, vinyl crackle and swing. For calm talking.',
     bpm: 78, swing: 0.2,
     progresiones: [['Fmaj7', 'Em7', 'Dm7', 'Cmaj7'], ['Dm9', 'G9', 'Cmaj7', 'Am7'], ['Am9', 'Dm9', 'Gmaj7', 'Cmaj7'], ['Ebmaj7', 'Dm7', 'Cm7', 'Bbmaj7']],
     master: { lp: 13000, hp: 55, brillo: 6, aire: 5, drive: 1.25, reverb: { tam: 0.82, amort: 0.45, mezcla: 0.05 } },
@@ -87,7 +87,7 @@ export const GENEROS = {
   },
 
   chill: {
-    nombre: 'Chill', autor: 'ReelKit', descripcion: 'Arpegio suave, pad y palmadas con reverb. Tranquila pero con movimiento.',
+    nombre: 'Chill', autor: 'ReelKit', descripcion: 'Arpegio suave, pad y palmadas con reverb. Tranquila pero con movimiento.', description: 'Soft arpeggio, pad and claps with reverb. Relaxed but with movement.',
     bpm: 92, swing: 0.12,
     progresiones: [['Am9', 'Fmaj7', 'Cmaj7', 'G6'], ['Dm9', 'Bbmaj7', 'Fmaj7', 'C6'], ['Em9', 'Cmaj7', 'Gmaj7', 'D6'], ['Cmaj7', 'Am9', 'Fmaj7', 'Gsus2']],
     master: { lp: 14000, hp: 55, brillo: 5, aire: 3, drive: 1.15, reverb: { tam: 0.86, amort: 0.35, mezcla: 0.07 } },
@@ -116,7 +116,7 @@ export const GENEROS = {
   },
 
   'house-suave': {
-    nombre: 'House suave', autor: 'ReelKit', descripcion: 'Deep house tranquilo: bombo a negras suave, acordes de piano filtrados y bajo a contratiempo. Para dinamismo sin agobiar.',
+    nombre: 'House suave', autor: 'ReelKit', descripcion: 'Deep house tranquilo: bombo a negras suave, acordes de piano filtrados y bajo a contratiempo. Para dinamismo sin agobiar.', description: 'Mellow deep house: soft four-on-the-floor kick, filtered piano chords and offbeat bass. For energy without stress.',
     bpm: 118, swing: 0.06,
     progresiones: [['Am9', 'Am9', 'Dm9', 'Dm9'], ['Fmaj7', 'Em7', 'Am9', 'Am9'], ['Cm9', 'Cm9', 'Fm9', 'Fm9'], ['Dm9', 'Gm9', 'Cmaj7', 'Fmaj7']],
     master: { lp: 15000, hp: 55, brillo: 6, aire: 4, drive: 1.2, reverb: { tam: 0.8, amort: 0.4, mezcla: 0.05 }, bombeo: 0.45 },
@@ -143,7 +143,7 @@ export const GENEROS = {
   },
 
   acustico: {
-    nombre: 'Acústico', autor: 'ReelKit', descripcion: 'Guitarra rasgueada, shaker y bombo blando. Cercano y optimista, estilo folk-pop tranquilo.',
+    nombre: 'Acústico', autor: 'ReelKit', descripcion: 'Guitarra rasgueada, shaker y bombo blando. Cercano y optimista, estilo folk-pop tranquilo.', description: 'Strummed guitar, shaker and soft kick. Warm and upbeat, mellow folk-pop style.',
     bpm: 96, swing: 0.08,
     progresiones: [['C', 'G', 'Am', 'F'], ['G', 'D', 'Em', 'C'], ['D', 'A', 'Bm', 'G'], ['Cadd9', 'Am', 'Fmaj7', 'G']],
     master: { lp: 13000, hp: 60, brillo: 3, drive: 1.1, reverb: { tam: 0.78, amort: 0.4, mezcla: 0.05 } },
@@ -175,7 +175,7 @@ export const GENEROS = {
   },
 
   ambient: {
-    nombre: 'Ambient', autor: 'ReelKit', descripcion: 'Pads largos, notas sueltas de marimba y mucha reverb, sin batería. Para reflexiones y momentos tranquilos.',
+    nombre: 'Ambient', autor: 'ReelKit', descripcion: 'Pads largos, notas sueltas de marimba y mucha reverb, sin batería. Para reflexiones y momentos tranquilos.', description: 'Long pads, sparse marimba notes and lots of reverb, no drums. For reflections and quiet moments.',
     bpm: 64, swing: 0,
     progresiones: [['Cmaj7', 'Am9', 'Fmaj7', 'G6'], ['Dmaj9', 'Bm9', 'Gmaj7', 'A6'], ['Fmaj7', 'Dm9', 'Bbmaj7', 'C6'], ['Ebmaj7', 'Cm9', 'Abmaj7', 'Bb6']],
     master: { lp: 10000, hp: 50, brillo: 4, drive: 1.05, reverb: { tam: 0.9, amort: 0.35, mezcla: 0.11, predelay: 0.03 } },

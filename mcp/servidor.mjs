@@ -322,16 +322,16 @@ function extraerFotograma(ruta, t, ancho) {
 
 // ───────────────────────── catálogos ─────────────────────────
 const ESTILOS_BASE = [
-  { id: 'limpio', nombre: 'Limpio', descripcion: 'Subtítulos de 2 palabras, zooms suaves, música tranquila.' },
-  { id: 'viral', nombre: 'Viral', descripcion: 'Gancho de pecho, cortes en J, flash, palabra gigante y más efectos de sonido.' },
-  { id: 'animado', nombre: 'Animado', descripcion: 'Escenas animadas detrás o en tarjeta, en el estilo visual elegido (papel, neón…).' },
+  { id: 'limpio', nombre: 'Limpio', name: 'Clean', descripcion: 'Subtítulos de 2 palabras, zooms suaves, música tranquila.', description: 'Two-word captions, gentle zooms and calm music.' },
+  { id: 'viral', nombre: 'Viral', name: 'Viral', descripcion: 'Gancho de pecho, cortes en J, flash, palabra gigante y más efectos de sonido.', description: 'Strong hook, J-cuts, flash, giant word and more sound effects.' },
+  { id: 'animado', nombre: 'Animado', name: 'Animated', descripcion: 'Escenas animadas detrás o en tarjeta, en el estilo visual elegido (papel, neón…).', description: 'Animated scenes behind you or on a card, in the chosen visual style (paper, neon…).' },
 ];
 
 function leerCarpetaJSON(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort().map((f) => {
     const j = leerJSON(join(dir, f), {}) || {};
-    return { id: j.id || basename(f, '.json'), nombre: j.nombre || j.id || basename(f, '.json'), descripcion: j.descripcion || '', autor: j.autor };
+    return { id: j.id || basename(f, '.json'), nombre: j.nombre || j.id || basename(f, '.json'), name: j.name || j.nombre || j.id || basename(f, '.json'), descripcion: j.descripcion || '', description: j.description || j.descripcion || '', autor: j.autor };
   });
 }
 
@@ -349,7 +349,7 @@ async function listarEfectos() {
       try {
         const mod = await import(pathToFileURL(join(dir, f)).href);
         const e = mod.default && typeof mod.default === 'object' ? mod.default : mod;
-        out.push({ id: e.id || f.replace(/\.m?js$/, ''), nombre: e.nombre, descripcion: e.descripcion, params: e.params });
+        out.push({ id: e.id || f.replace(/\.m?js$/, ''), nombre: e.nombre, name: e.name || e.nombre, descripcion: e.descripcion, description: e.description || e.descripcion, params: e.params });
       } catch (err) {
         out.push({ id: f.replace(/\.m?js$/, ''), error: err.message });
       }
@@ -364,7 +364,7 @@ const AYUDA_ORDENES = `Órdenes (tiempos en segundos del VÍDEO FINAL):
   {"tipo":"volumen","pista":"musica|voz|sfx","db":3,"desde":10,"hasta":20}   (desde/hasta opcionales; db negativo = bajar)
   {"tipo":"efecto","t":8,"nombre":"flash|whip|palabra-gigante|…","params":{}}
   {"tipo":"sfx","t":8,"sonido":"whoosh"}
-  {"tipo":"subtitulos","params":{"estilo":"…","posicionY":0.6}}
+  {"tipo":"subtitulos","params":{"estilo":"…","posicionY":0.6,"escala":1.15,"visibles":true}}   (todo opcional; escala = tamaño de 0.6 a 1.6, 1 = normal; visibles:false = ocultarlos)
   {"tipo":"escena","t":20,"dur":4,"params":{"escena":"…","estilo":"…","modo":"fondo|completa|tarjeta"}}
   {"tipo":"quitar","id":"e3"}
   {"tipo":"musica","params":{"genero":"lofi","volumenDb":-20}}`;

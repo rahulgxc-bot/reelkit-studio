@@ -150,5 +150,5 @@
     }
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
-  Object.assign(E.estilos.neon, { nombre: 'Neón', descripcion: 'Noche azul con rejilla en perspectiva y tubos de neón con halo.', autor: 'ReelKit' });
+  Object.assign(E.estilos.neon, { nombre: 'Neón', nameEn: 'Neon', descripcion: 'Noche azul con rejilla en perspectiva y tubos de neón con halo.', description: 'Blue night with a perspective grid and glowing neon tubes.', autor: 'ReelKit' });
 })();

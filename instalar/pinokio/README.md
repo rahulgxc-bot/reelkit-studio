@@ -1,11 +1,11 @@
-# ReelKit Studio en Pinokio
+# ReelKit Studio on Pinokio
 
-Lanzador de 1 clic para [Pinokio](https://pinokio.co). Formato de script `version: "5.0"`, comprobado con lanzadores publicados en diciembre de 2026.
+One-click launcher for [Pinokio](https://pinokio.co). Script format `version: "5.0"`, checked against launchers published in December 2026.
 
-- `install.js`: clona ReelKit Studio en `app/`, instala las dependencias de Node y crea `app/env` (Python 3.11 con faster-whisper, con uv).
-- `start.js`: arranca el panel en un puerto libre que elige Pinokio y enseña el botón "Abrir ReelKit Studio".
-- `update.js` y `reset.js`: actualizar y borrar la app. Los proyectos se guardan en `datos/` y no se borran.
+- `install.js`: clones ReelKit Studio into `app/`, installs the Node dependencies and creates `app/env` (Python 3.11 with faster-whisper, using uv).
+- `start.js`: starts the panel on a free port chosen by Pinokio and shows the "Abrir ReelKit Studio" (Open ReelKit Studio) button.
+- `update.js` and `reset.js`: update and delete the app. Projects are stored in `datos/` and are not deleted.
 
-Para publicarlo: Pinokio instala desde la raíz de un repositorio git, así que esta carpeta tiene que ir en un repo propio (por ejemplo `reelkit.pinokio`), que ya apunta a este repo en `install.js`.
+To publish it: Pinokio installs from the root of a git repository, so this folder has to live in its own repo (for example `reelkit.pinokio`), which already points to this repo in `install.js`.
 
-Sin probar todavía dentro de Pinokio: si algo falla, abre un issue con la salida del terminal de Pinokio.
+Not tested inside Pinokio yet: if something fails, open an issue with the output of the Pinokio terminal.

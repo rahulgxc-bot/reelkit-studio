@@ -1,8 +1,10 @@
 {
   "id": "pop-viral",
   "nombre": "Pop viral",
+  "name": "Viral pop",
   "autor": "ReelKit",
   "descripcion": "1-2 palabras grandes que saltan con un golpe de escala; la que suena se ilumina en color. Para ritmo rápido.",
+  "description": "One or two big words that pop in with a scale punch; the one being spoken lights up in color. For a fast pace.",
   "palabrasMax": 2,
   "maxCaracteres": 14,
   "mayusculas": true,

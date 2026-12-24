@@ -58,5 +58,5 @@
     }
     return { pal: PAL, mancha, trazo, arco, fondo, post, texto, rotulo, poligono };
   };
-  Object.assign(E.estilos.plano, { nombre: 'Plano', descripcion: 'Vector limpio de paleta neutra con sombras suaves.', autor: 'ReelKit' });
+  Object.assign(E.estilos.plano, { nombre: 'Plano', nameEn: 'Flat', descripcion: 'Vector limpio de paleta neutra con sombras suaves.', description: 'Clean vector art with a neutral palette and soft shadows.', autor: 'ReelKit' });
 })();

@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.dinero = {
     nombre: 'Dinero y ahorro',
+    name: 'Money',
     autor: 'ReelKit',
     descripcion: 'Hucha que se llena de monedas mientras sube un contador. Para ahorro, ingresos, precios, "lo que te ahorras al mes".',
+    description: 'A piggy bank filling with coins while a counter goes up. For savings, income, prices, "what you save each month".',
     params: { desde: 0, hasta: 1250, moneda: '€', texto: 'ahorrados al mes', monedas: 9 },
     dibujar(api, t, p) {
       const { zona, pal, ease, lerp, clamp, mix, tono } = api;

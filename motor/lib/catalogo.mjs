@@ -54,7 +54,7 @@ export async function cargarEfectos() {
 
 export async function listarEfectos() {
   const ef = await cargarEfectos();
-  return Object.values(ef).map((e) => ({ id: e.id, nombre: e.nombre, descripcion: e.descripcion, autor: e.autor || null, capa: e.capa || 'encima', params: e.params || {}, durPorDefecto: e.durPorDefecto ?? 0.6 }));
+  return Object.values(ef).map((e) => ({ id: e.id, nombre: e.nombre, name: e.name || e.nombre, descripcion: e.descripcion, description: e.description || e.descripcion, autor: e.autor || null, capa: e.capa || 'encima', params: e.params || {}, durPorDefecto: e.durPorDefecto ?? 0.6 }));
 }
 
 /** Colores CSS permitidos en los parámetros (nada que pueda cerrar un bloque de CSS o meter otra regla). */

@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas['antes-despues'] = {
     nombre: 'Antes y después',
+    name: 'Before and after',
     autor: 'ReelKit',
     descripcion: 'Comparación en dos paneles: antes (gris, caótico) y después (ordenado, en color) con números. Para resultados, cambios, transformaciones, "así estaba y así está".',
+    description: 'Two-panel comparison: before (gray, messy) and after (tidy, in color) with numbers. For results, changes, transformations, "how it was and how it is now".',
     params: { antes: 'Antes', despues: 'Después', valorAntes: 12, valorDespues: 87, sufijo: '%', texto: '' },
     dibujar(api, t, p) {
       const { zona, pal, ease, clamp, mix, tono, lerp } = api;

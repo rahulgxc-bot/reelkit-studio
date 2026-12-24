@@ -1,60 +1,60 @@
-# Licencias
+# Licenses
 
-El código de ReelKit Studio es **MIT** (ver `LICENSE`). Este documento recoge lo que va dentro del repositorio y lo que se instala con `npm install`, con su licencia. Revisado el 21/12/2026: las de npm, leyendo el `package.json` de cada paquete en `node_modules` (no se usó `license-checker`).
+ReelKit Studio's code is **MIT** (see `LICENSE`). This document lists what ships inside the repository and what gets installed with `npm install`, with its license. Reviewed on 2026-12-21: the npm ones by reading each package's `package.json` in `node_modules` (`license-checker` was not used).
 
-## Lo que va dentro del repositorio
+## What ships inside the repository
 
-| Archivo | Qué es | Licencia | Aviso |
+| File | What it is | License | Notice |
 |---|---|---|---|
 | `estilos/fuentes/Montserrat-Variable.ttf` | Montserrat (The Montserrat Project Authors) | SIL OFL 1.1 | `estilos/fuentes/OFL.txt` |
-| `estilos/fuentes/Montserrat-Black.ttf` | Instancia estática (peso 900) de la anterior | SIL OFL 1.1 (obra derivada; Montserrat no tiene *Reserved Font Name*) | `estilos/fuentes/OFL.txt` |
+| `estilos/fuentes/Montserrat-Black.ttf` | Static instance (weight 900) of the one above | SIL OFL 1.1 (derivative work; Montserrat has no *Reserved Font Name*) | `estilos/fuentes/OFL.txt` |
 | `estilos/fuentes/BebasNeue-Regular.ttf` | Bebas Neue (The Bebas Neue Project Authors) | SIL OFL 1.1 | `estilos/fuentes/OFL.txt` |
 | `escenas/fuentes/space-grotesk-latin-{500,700}-normal.woff2` | Space Grotesk (The Space Grotesk Project Authors) | SIL OFL 1.1 | `escenas/fuentes/OFL.txt` |
-| `panel/public/fuentes/inter.woff2` | Inter 4.0, subconjunto latino (The Inter Project Authors) | SIL OFL 1.1 | `panel/public/fuentes/OFL.txt` |
-| `panel/public/icono.svg`, `instalar/reelkit.png`, `instalar/reelkit.ico`, `instalar/pinokio/icon.png` | Icono propio, generado con `scripts/generar-icono.mjs` | MIT (ReelKit Studio) | — |
-| `motor/modelos/face_detection_yunet_2023mar.onnx` | YuNet, detector de caras de OpenCV Zoo (232 KB). Lo usa `motor/lib/cara.py` con OpenCV 5, que ya no trae los clasificadores Haar | MIT | `motor/modelos/LICENSE-yunet.txt` |
-| Sonidos y música | No hay archivos: se sintetizan al momento (`sonido/`) | MIT (ReelKit Studio) | — |
-| `docs/media/` | Capturas, GIF y vídeo antes/después hechos con el propio ReelKit Studio. Imagen: escenas propias. Voz: una voz de serie de ElevenLabs (texto propio, sin clonar a nadie), generada con una cuenta de pago del responsable del proyecto | MIT (ReelKit Studio); el audio de la voz, según las condiciones de ElevenLabs para cuentas de pago, que permiten uso comercial | — |
+| `panel/public/fuentes/inter.woff2` | Inter 4.0, Latin subset (The Inter Project Authors) | SIL OFL 1.1 | `panel/public/fuentes/OFL.txt` |
+| `panel/public/icono.svg`, `instalar/reelkit.png`, `instalar/reelkit.ico`, `instalar/pinokio/icon.png` | Our own icon, generated with `scripts/generar-icono.mjs` | MIT (ReelKit Studio) | — |
+| `motor/modelos/face_detection_yunet_2023mar.onnx` | YuNet, the OpenCV Zoo face detector (232 KB). Used by `motor/lib/cara.py` with OpenCV 5, which no longer ships the Haar classifiers | MIT | `motor/modelos/LICENSE-yunet.txt` |
+| Sounds and music | There are no files: they are synthesized on the fly (`sonido/`) | MIT (ReelKit Studio) | — |
+| `docs/media/` | Screenshots, GIFs and before/after video made with ReelKit Studio itself. Images: our own scenes. Voice: a stock ElevenLabs voice (our own text, nobody cloned), generated with the project maintainer's paid account | MIT (ReelKit Studio); the voice audio, under ElevenLabs terms for paid accounts, which allow commercial use | — |
 
-Las fuentes OFL se pueden redistribuir junto a software MIT siempre que vayan con su licencia (los tres `OFL.txt` están en su sitio) y que no se vendan solas. Las fuentes que el motor incrusta en base64 dentro de las composiciones y de los vídeos están permitidas: la OFL no pone condiciones a lo que se hace *con* la fuente.
+OFL fonts can be redistributed with MIT software as long as they come with their license (the three `OFL.txt` files are in place) and are not sold on their own. Fonts that the engine embeds as base64 inside compositions and videos are allowed: the OFL sets no conditions on what you make *with* the font.
 
-Los sonidos generados con IA (ElevenLabs) no van en el repositorio. Se guardan en `REELKIT_HOME/cache` del usuario, bajo las condiciones de su cuenta. El panel enseña el aviso: con el plan gratis, solo uso no comercial y con atribución.
+AI-generated sounds (ElevenLabs) are not in the repository. They are stored in the user's `REELKIT_HOME/cache`, under the terms of their account. The panel shows the notice: on the free plan, non-commercial use only and with attribution.
 
-## Dependencias de npm (`dependencies`)
+## npm dependencies (`dependencies`)
 
-| Paquete | Licencia | ¿Compatible con MIT? |
+| Package | License | MIT-compatible? |
 |---|---|---|
-| `puppeteer-core`, `@puppeteer/browsers` | Apache-2.0 | Sí |
-| `gsap` 3.15 | "Standard 'no charge' license" de GreenSock/Webflow (no es una licencia de código abierto) | Sí con matices: ver abajo |
-| `@hyperframes/core` | Apache-2.0 (archivo LICENSE; el package.json no trae campo `license`) | Sí, pero **no se usa** (ver abajo) |
+| `puppeteer-core`, `@puppeteer/browsers` | Apache-2.0 | Yes |
+| `gsap` 3.15 | GreenSock/Webflow "Standard 'no charge' license" (not an open source license) | Yes, with caveats: see below |
+| `@hyperframes/core` | Apache-2.0 (LICENSE file; the package.json has no `license` field) | Yes, but it is **not used** (see below) |
 
-Árbol completo instalado (198 paquetes, contando los opcionales por plataforma):
+Full installed tree (198 packages, counting optional per-platform ones):
 
-- **MIT** (114), **ISC** (14), **BSD-2-Clause** (17), **BSD-3-Clause** (3), **0BSD** (1), **Apache-2.0** (29) y **Python-2.0** (1: `argparse`, permisiva): todas compatibles con MIT.
-- **LGPL-3.0-or-later** (13, todos opcionales): los binarios `@img/sharp-libvips-*` y `@img/sharp-win32-*` de `sharp`, que **solo llegan por `@hyperframes/core`**. LGPL permite usarlos como biblioteca enlazada dinámicamente desde código MIT, pero es la única licencia con condiciones fuertes del árbol. Al quitar `@hyperframes/core`, desaparecen.
-- Sin licencia en `package.json`: los cuatro `@hyperframes/*` (core, lint, parsers, studio-server). Llevan un archivo LICENSE Apache-2.0.
+- **MIT** (114), **ISC** (14), **BSD-2-Clause** (17), **BSD-3-Clause** (3), **0BSD** (1), **Apache-2.0** (29) and **Python-2.0** (1: `argparse`, permissive): all MIT-compatible.
+- **LGPL-3.0-or-later** (13, all optional): the `@img/sharp-libvips-*` and `@img/sharp-win32-*` binaries from `sharp`, which **only come in through `@hyperframes/core`**. LGPL allows using them as a dynamically linked library from MIT code, but it is the only license in the tree with strong conditions. Removing `@hyperframes/core` removes them.
+- No license in `package.json`: the four `@hyperframes/*` packages (core, lint, parsers, studio-server). They ship an Apache-2.0 LICENSE file.
 
-Ninguna dependencia de producción es GPL, AGPL ni SSPL.
+No production dependency is GPL, AGPL or SSPL.
 
-## GSAP: ¿vale como dependencia de un proyecto MIT?
+## GSAP: is it OK as a dependency of an MIT project?
 
-GSAP está bajo la **Standard "No Charge" License** (gsap.com/standard-license; en vigor desde el 30/04/2025, modificada el 30/05/2025). En resumen:
+GSAP is under the **Standard "No Charge" License** (gsap.com/standard-license; in force since 2025-04-30, amended on 2025-05-30). In short:
 
-- **Se permite**: usarlo gratis, también en proyectos comerciales, «en cualquier web, aplicación web o interfaz digital».
-- **Se prohíbe** («Prohibited Uses»): usarlo en herramientas que permitan *crear animaciones visuales sin código* y que compitan con las de Webflow, salvo permiso por escrito. También quitar o cambiar sus avisos de copyright o de marca.
-- No exige atribución, y la licencia no dice nada sobre redistribuirlo.
+- **Allowed**: using it for free, also in commercial projects, "on any website, web app or digital interface".
+- **Prohibited** ("Prohibited Uses"): using it in tools that let people *build visual animations without code* and that compete with Webflow's, unless you have written permission. Also removing or changing its copyright or trademark notices.
+- It does not require attribution, and the license says nothing about redistributing it.
 
-Para ReelKit Studio:
+For ReelKit Studio:
 
-1. **No lo redistribuimos.** GSAP no está copiado en el repositorio: es una dependencia de npm, y cada usuario la descarga de npm aceptando su licencia. El motor lo carga desde `node_modules/gsap/dist/gsap.min.js` dentro de la composición que pinta Chrome, en local. Nuestro código sigue siendo MIT; GSAP tiene su propia licencia, y hay que decirlo en el README (sección de licencias) para que nadie crea que todo es MIT.
-2. **El riesgo está en la cláusula de Webflow.** ReelKit Studio es un editor de vídeo, no un constructor de animaciones web, y el usuario no diseña animaciones GSAP: elige efectos ya hechos o los pide con la voz. La FAQ de GSAP dice que el código generado por IA no es un uso prohibido y que las herramientas visuales que no compiten con Webflow «se fomentan». Creemos que entramos en lo permitido. Aun así, es una cláusula que Webflow interpreta y puede cambiar.
-3. **Recomendación:** mantener GSAP (es lo que esperan las escenas y la comunidad de HyperFrames). Además:
-   - En el README, en «Licencias»: «ReelKit Studio es MIT. Usa GSAP, que tiene su propia licencia gratuita (gsap.com/standard-license)».
-   - No copiar `gsap.min.js` dentro del repositorio ni del plugin; que siempre venga de npm.
-   - No quitar el comentario de copyright de `gsap.min.js` al incrustarlo en composiciones o vídeos.
-   - Si algún día ReelKit Studio exporta animaciones web editables, preguntar antes a Webflow. Si hiciera falta salir de GSAP, las escenas usan poco de él (timelines y `fromTo`) y se podría cambiar por la Web Animations API o por anime.js (MIT).
+1. **We do not redistribute it.** GSAP is not copied into the repository: it is an npm dependency, and each user downloads it from npm and accepts its license. The engine loads it from `node_modules/gsap/dist/gsap.min.js` inside the composition that Chrome renders, locally. Our code stays MIT; GSAP has its own license, and the README must say so (licenses section) so nobody thinks everything is MIT.
+2. **The risk is the Webflow clause.** ReelKit Studio is a video editor, not a web animation builder, and the user does not design GSAP animations: they pick ready-made effects or ask for them by voice. The GSAP FAQ says AI-generated code is not a prohibited use and that visual tools that do not compete with Webflow "are encouraged". We believe we are within what is allowed. Still, it is a clause that Webflow interprets and can change.
+3. **Recommendation:** keep GSAP (it is what the scenes and the HyperFrames community expect). Also:
+   - In the README, under "Licenses": "ReelKit Studio is MIT. It uses GSAP, which has its own free license (gsap.com/standard-license)".
+   - Do not copy `gsap.min.js` into the repository or the plugin; it must always come from npm.
+   - Do not remove the copyright comment from `gsap.min.js` when embedding it in compositions or videos.
+   - If ReelKit Studio ever exports editable web animations, ask Webflow first. If we ever had to move away from GSAP, the scenes use little of it (timelines and `fromTo`) and it could be replaced with the Web Animations API or anime.js (MIT).
 
-## Pendiente (para el coordinador)
+## Pending (for the maintainer)
 
-- **Quitar `@hyperframes/core` de `package.json`.** Ningún archivo del producto lo importa (`grep` en motor, panel, mcp, escenas, efectos y estilos). Arrastra 102 de los 198 paquetes del árbol (sharp con libvips LGPL, esbuild, hono…), la única LGPL del árbol, y cuatro paquetes sin licencia en `package.json`. Después, `npm install` para rehacer `package-lock.json`.
-- Añadir al README la línea sobre GSAP.
+- **Remove `@hyperframes/core` from `package.json`.** No product file imports it (`grep` over motor, panel, mcp, escenas, efectos and estilos). It pulls in 102 of the 198 packages in the tree (sharp with LGPL libvips, esbuild, hono…), the only LGPL in the tree, and four packages with no license in `package.json`. Then run `npm install` to rebuild `package-lock.json`.
+- Add the GSAP line to the README.

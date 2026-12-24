@@ -1,8 +1,10 @@
 {
   "id": "limpio",
   "nombre": "Limpio",
+  "name": "Clean",
   "autor": "ReelKit",
   "descripcion": "Subtítulos de dos palabras, zooms suaves y música tranquila. Para explicar algo con calma.",
+  "description": "Two-word captions, gentle zooms and calm music. For explaining something at a relaxed pace.",
   "acento": "#FFD84D",
   "subtitulos": { "estilo": "dos-palabras-blanco" },
   "zoom": { "cada": "frase", "escala": 1.07, "modo": "suave", "alternar": true, "minimo": 3 },

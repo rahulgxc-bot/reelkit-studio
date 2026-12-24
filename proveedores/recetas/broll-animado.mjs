@@ -8,7 +8,7 @@
 //
 // construir() devuelve `prompt` (el de la imagen) y `pasos` con los dos encargos listos para la cola.
 
-import { coste, limpiar, rellenar } from './_util.mjs';
+import { coste, limpiar, rellenar, traductor } from './_util.mjs';
 
 const ESTILOS = {
   '3d': 'Clean 3D render, soft studio light, matte materials, simple shapes, shallow depth of field',
@@ -33,7 +33,8 @@ export default {
   autor: 'ReelKit',
   tipo: 'video',
   campos,
-  construir(valores) {
+  construir(valores, { idioma = 'es' } = {}) {
+    const T = traductor(idioma);
     const v = rellenar(campos, valores);
     const escena = limpiar(v.escena).texto;
     const accion = String(v.accion).trim();
@@ -50,9 +51,9 @@ export default {
       costeAprox: cImagen == null || cVideo == null ? null : Math.round((cImagen + cVideo) * 10000) / 10000,
       pasos: [
         { paso: 1, tipo: 'imagen', modelo: v.modeloImagen, prompt: promptImagen, parametros: pImagen, costeAprox: cImagen },
-        { paso: 2, tipo: 'video', modelo: 'seedance-2.5', prompt: promptVideo, parametros: pVideo, costeAprox: cVideo, referencias: { primerFotograma: '<resultado del paso 1>' } },
+        { paso: 2, tipo: 'video', modelo: 'seedance-2.5', prompt: promptVideo, parametros: pVideo, costeAprox: cVideo, referencias: { primerFotograma: T('<resultado del paso 1>', '<result of step 1>') } },
       ],
-      avisos: ['Aprueba la imagen antes de generar el vídeo: el vídeo es lo caro.'],
+      avisos: [T('Aprueba la imagen antes de generar el vídeo: el vídeo es lo caro.', 'Approve the image before generating the video: the video is the expensive part.')],
     };
   },
 };

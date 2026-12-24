@@ -24,6 +24,7 @@ import { generarMusica } from './lib/puentes.mjs';
 import { estilo as estiloDe } from './lib/catalogo.mjs';
 import { aplicar } from './lib/ordenes.mjs';
 import { palabrasFinales } from './lib/linea.mjs';
+import { normalizarGustos, cortesConRitmo, resumenGustos } from './lib/gustos.mjs';
 import { listarEscenas as escenasDisponibles } from './lib/puentes.mjs';
 import { listarEstilos as estilosDisponibles, listarEfectos as efectosDisponibles, listarSubtitulos as subsDisponibles } from './lib/catalogo.mjs';
 export { doctor } from './lib/doctor.mjs';
@@ -96,12 +97,17 @@ async function detectarCara(video) {
 /**
  * preparar + transcribir + un plan por estilo + vista previa de baja calidad por estilo.
  * onProgreso({ paso, total, nombre, pct })
+ * gustos: los de la bienvenida (ritmo, música, tamaño de subtítulos; ver lib/gustos.mjs). Si no llegan, los de
+ * config.json (el mismo archivo que escribe el panel), así el panel, Claude por MCP y la CLI usan los mismos.
  */
-export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], onProgreso = () => {}, previas = true } = {}) {
+export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], onProgreso = () => {}, previas = true, gustos } = {}) {
   const t0 = Date.now();
   const p = leerP(id);
   const dir = dirDe(id);
-  const cfg = config();
+  const cfg0 = config();
+  const G = normalizarGustos(gustos ?? cfg0.gustos);
+  // el ritmo cambia cuánto silencio se quita y cuánto aire se deja en cada corte ("medio" = lo de siempre)
+  const cfg = G.ritmo === 'medio' ? cfg0 : { ...cfg0, cortes: cortesConRitmo(cfg0.cortes, G.ritmo) };
   const total = previas ? 4 : 3;
   const prog = (paso, nombre, pct = 0, previa) => { try { onProgreso({ paso, total, nombre, pct, ...(previa ? { previa } : {}) }); } catch { /* el panel no puede tumbar el proceso */ } };
   guardarP(id, { ...p, estado: 'procesando' });
@@ -131,12 +137,12 @@ export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], o
     tiempos.transcribir = Date.now() - t;
     // sin voz (solo música o ruido; Whisper a veces se inventa 1-2 palabras): se deja entero y sin subtítulos
     // aviso: texto en español (CLI, MCP); avisoCodigo: clave para que el panel lo traduzca (i18n avisos.<codigo>)
-    let aviso = null, avisoCodigo = null, cfgPrep = cfg;
+    let aviso = null, avisoCodigo = null, cfgPrep = cfg, sinVoz = false;
     const nPal = porClip ? porClip.reduce((s2, x) => s2 + x.length, 0) : null;
     if (porClip && nPal < 3) {
       avisoCodigo = 'sin_voz';
       aviso = 'No he encontrado voz en el vídeo: lo dejo entero, sin quitar silencios ni poner subtítulos. Puedes cortar y añadir efectos con órdenes.';
-      porClip = null;
+      porClip = null; sinVoz = true;
       cfgPrep = { ...cfg, cortes: { ...cfg.cortes, metodo: 'ninguno' } };
       log(`  [transcribir] ${nPal} palabra(s): sin voz → vídeo entero, sin subtítulos`);
     } else if (!motorWhisper()) {
@@ -148,7 +154,7 @@ export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], o
     prog(2, 'Quitando silencios y pasando a vertical', 0);
     t = Date.now();
     const prep = await preparar({ clips: p.fuentes, dir, cfg: cfgPrep, palabrasPorClip: porClip });
-    precalentarMusica(estilos, prep.duracion);
+    precalentarMusica(estilos, prep.duracion, G);
     let palabras = prep.palabras;
     if (!palabras) {
       if (motorWhisper() && cfgPrep.cortes.metodo !== 'ninguno') {
@@ -171,14 +177,15 @@ export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], o
     // 3. planes
     prog(3, 'Diseñando los estilos', 0);
     const escenas = await escenasDisponibles();
+    log(`  gustos: ${resumenGustos(G, cfg.cortes)}`);
     for (const e of estilos) {
-      const plan = crearPlan({ estilo: e, palabras, duracion: prep.duracion, cara, guion: p.guion, semilla: 1, escenas });
+      const plan = crearPlan({ estilo: e, palabras, duracion: prep.duracion, cara, guion: p.guion, semilla: 1, escenas, gustos: G });
       // sin voz, el audio del vídeo ya es música o ambiente: no se le pone otra música encima
-      if (cfgPrep !== cfg && plan.audio?.musica) plan.audio.musica.activa = false;
+      if (sinVoz && plan.audio?.musica) plan.audio.musica.activa = false;
       escribirJSON(rutaPlan(id, e), plan);
       log(`  plan ${e}: ${plan.eventos.length} eventos (${[...new Set(plan.eventos.map((x) => x.tipo))].join(', ')}), ${plan.subtitulos.claves.length} claves`);
     }
-    guardarP(id, { ...leerP(id), estilos, duracion: prep.duracion, idioma, whisper: motorUsado, cortes: { metodo: prep.metodo, numero: Math.max(0, prep.cortes.length - 1) }, cara, aviso, avisoCodigo, estado: previas ? 'previas' : 'listo' });
+    guardarP(id, { ...leerP(id), estilos, gustos: { ritmo: G.ritmo, musica: { activa: G.musica.activa, genero: G.musica.genero }, subtitulos: { tamano: G.subtitulos.tamano } }, duracion: prep.duracion, idioma, whisper: motorUsado, cortes: { metodo: prep.metodo, numero: Math.max(0, prep.cortes.length - 1) }, cara, aviso, avisoCodigo, estado: previas ? 'previas' : 'listo' });
     prog(3, 'Diseñando los estilos', 100);
 
     // 4. vistas previas
@@ -203,14 +210,25 @@ export async function procesar(id, { estilos = ['limpio', 'viral', 'animado'], o
  * modo: 'baja' (vista previa ligera: ffmpeg + navegador solo en los tramos de diseño, segundos),
  *       'media' (vista previa fotograma a fotograma en pequeño, como el final), 'final'.
  */
-async function renderPlan(id, estilo, modo, onPct = () => {}, { navegador } = {}) {
+// Carpeta de trabajo propia de cada render: el panel y el MCP de Claude Code son procesos distintos y pueden
+// pedir la misma vista previa a la vez; con una carpeta compartida uno borraba la del otro (EPERM en Windows).
+let contadorRenders = 0;
+async function renderPlan(id, estilo, modo, onPct = () => {}, opciones = {}) {
+  const trabajo = join(dirDe(id), `.trabajo-${modo}-${estilo}-${process.pid}-${++contadorRenders}`);
+  try {
+    return await renderPlanEn(trabajo, id, estilo, modo, onPct, opciones);
+  } finally {
+    try { rmSync(trabajo, { recursive: true, force: true, maxRetries: 3 }); } catch { /* se queda: no rompe el render */ }
+  }
+}
+
+async function renderPlanEn(trabajo, id, estilo, modo, onPct, { navegador } = {}) {
   const dir = dirDe(id);
   const cfg = config();
   const plan = leerJSON(rutaPlan(id, estilo));
   if (!plan) throw new Error(`No hay plan para el estilo "${estilo}" (¿has procesado el proyecto?)`);
   const palabras = leerJSON(join(dir, 'palabras.json'), []);
   const cara = leerJSON(join(dir, 'cara.json'), {});
-  const trabajo = join(dir, `.trabajo-${modo}-${estilo}`);
   rmSync(trabajo, { recursive: true, force: true });
   const comp = await componer({ plan, palabras, cara, dirComp: join(trabajo, 'comp') });
   const ligera = modo === 'baja' && cfg.previa.modo !== 'fotogramas';
@@ -250,7 +268,6 @@ async function renderPlan(id, estilo, modo, onPct = () => {}, { navegador } = {}
       if (statSync(src).isFile()) { mkdirSync(join(dir, 'composicion', f, '..'), { recursive: true }); writeFileSync(join(dir, 'composicion', f), readFileSync(src)); }
     }
   }
-  rmSync(trabajo, { recursive: true, force: true });
   return { salida, audio: audio.medida, ms: r.ms };
 }
 
@@ -274,10 +291,9 @@ async function previasEnParalelo(id, estilos, prog = () => {}) {
 }
 
 /** Empieza a sintetizar la música de los estilos mientras se transcribe (queda en la caché de sonido/). */
-function precalentarMusica(estilos, duracion) {
-  for (const e of estilos) {
-    const E = estiloDe(e);
-    const g = E?.musica?.genero;
+function precalentarMusica(estilos, duracion, G) {
+  if (G && !G.musica.activa) return;
+  for (const g of new Set(estilos.map((e) => G?.musica.genero || estiloDe(e)?.musica?.genero))) {
     if (!g || g === 'ninguna') continue;
     generarMusica({ genero: g, duracion: duracion + 1, semilla: 1 }).catch(() => {});
   }
@@ -345,7 +361,11 @@ export async function variarEstilo(id, estilo, { cuanto = 'poco' } = {}) {
   const viejo = leerJSON(rutaPlan(id, estilo));
   if (!viejo) throw new Error('estilo_no_existe');
   const semilla = (viejo.semilla || 1) + 1;
-  let plan = crearPlan({ estilo, palabras: leerJSON(join(dir, 'palabras.json'), []), duracion: p.duracion ?? viejo.duracion, cara: leerJSON(join(dir, 'cara.json'), {}), guion: p.guion, semilla, escenas: await escenasDisponibles() });
+  // con los mismos gustos con los que se procesó (si es de antes, los de config.json)
+  let plan = crearPlan({ estilo, palabras: leerJSON(join(dir, 'palabras.json'), []), duracion: p.duracion ?? viejo.duracion, cara: leerJSON(join(dir, 'cara.json'), {}), guion: p.guion, semilla, escenas: await escenasDisponibles(), gustos: p.gustos ?? config().gustos });
+  // lo que el usuario cambió con órdenes (tamaño y visibilidad de los subtítulos, música) se mantiene
+  for (const k of ['escala', 'visibles']) if (viejo.subtitulos?.[k] !== undefined) plan.subtitulos[k] = viejo.subtitulos[k];
+  for (const k of ['genero', 'activa', 'volumenDb']) if (viejo.audio?.musica?.[k] !== undefined) plan.audio.musica[k] = viejo.audio.musica[k];
   // los cortes que ya había se vuelven a aplicar (de atrás adelante: así los tiempos de antes no se mueven)
   const huecos = [];
   let pos = 0;
@@ -398,8 +418,8 @@ export async function render(id, { calidad = 'final', onProgreso } = {}) {
 
 export async function transcribirFragmento(rutaAudio) { return fragmento(rutaAudio); }
 
-export async function listarEstilos() { return estilosDisponibles().map(({ id, nombre, descripcion, autor }) => ({ id, nombre, descripcion, autor: autor || null })); }
-export async function listarSubtitulos() { return subsDisponibles().map(({ id, nombre, descripcion, autor }) => ({ id, nombre, descripcion, autor: autor || null })); }
+export async function listarEstilos() { return estilosDisponibles().map(({ id, nombre, name, descripcion, description, autor }) => ({ id, nombre, name: name || nombre, descripcion, description: description || descripcion, autor: autor || null })); }
+export async function listarSubtitulos() { return subsDisponibles().map(({ id, nombre, name, descripcion, description, autor }) => ({ id, nombre, name: name || nombre, descripcion, description: description || descripcion, autor: autor || null })); }
 export async function listarEfectos() { return efectosDisponibles(); }
 export async function listarEscenas() { return escenasDisponibles(); }
 export { r3 };

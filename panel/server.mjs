@@ -9,7 +9,7 @@ import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve, relative, extname, sep, basename } from 'node:path';
 import { reelkitHome, configPublica, actualizarConfig, leerConfig, IDIOMAS } from './config.mjs';
-import { cargarMotor, cargarEscenas } from './motor.mjs';
+import { cargarMotor, cargarEscenas, cargarNombresPiezas } from './motor.mjs';
 import { interpretar } from '../ordenes/interpretar.mjs';
 import { montarIa } from './ia.mjs';
 import { montarClaude, escribirActivo } from './claude.mjs';
@@ -48,6 +48,7 @@ const errorTexto = (codigo, idioma = 'es') => {
 
 const { motor, stub, faltan, motivo } = await cargarMotor();
 const escenas = await cargarEscenas();
+const nombresPiezas = await cargarNombresPiezas(); // nombres en inglés de escenas y sonidos (panel en inglés)
 const VERSION = JSON.parse(readFileSync(join(AQUI, '..', 'package.json'), 'utf8')).version;
 
 // ───────────────────────── utilidades ─────────────────────────
@@ -433,14 +434,14 @@ ruta('GET', '/api/eventos', async ({ res }) => {
   return undefined;
 });
 
-const ctxModulos = { ruta, ErrorHttp, HOME, PUERTO, validarId, emitirSuelto, emitirGlobal, urlMedia, dentroDeHome, motor, sse, escribirSse };
+const ctxModulos = { ruta, ErrorHttp, HOME, PUERTO, validarId, emitirSuelto, emitirGlobal, urlMedia, dentroDeHome, motor, sse, escribirSse, idiomaDe };
 
 ruta('GET', '/api/estado', async () => ({
-  stub, motivo, faltan, version: VERSION, home: HOME, escenas,
+  stub, motivo, faltan, version: VERSION, home: HOME, escenas, nombresPiezas,
   plataforma: process.platform,
 }));
 
-ruta('GET', '/api/doctor', async () => motor.doctor());
+ruta('GET', '/api/doctor', async ({ req }) => motor.doctor({ idioma: idiomaDe(req) }));
 ruta('GET', '/api/config', async () => configPublica());
 ruta('POST', '/api/config', async ({ cuerpo }) => {
   try { return actualizarConfig(cuerpo); } catch (e) { throw new ErrorHttp(e.estado || 400, e.message, { campo: e.campo }); }
@@ -484,7 +485,7 @@ ruta('POST', '/api/proyectos', async ({ cuerpo }) => {
   const { id } = await motor.crearProyecto({ videos, guion: guion || undefined, nombre: nombre || undefined });
   validarId(id);
   escribirActivo(id, 'panel');
-  lanzarTrabajo(id, 'procesar', (onProgreso) => motor.procesar(id, { estilos: ESTILOS, onProgreso }));
+  lanzarTrabajo(id, 'procesar', (onProgreso) => motor.procesar(id, { estilos: ESTILOS, onProgreso, gustos: leerConfig().gustos }));
   return { id };
 });
 
@@ -493,7 +494,7 @@ ruta('GET', '/api/proyectos/:id/eventos', async ({ req, res, p }) => { abrirSse(
 
 ruta('POST', '/api/proyectos/:id/procesar', async ({ p }) => {
   const id = validarId(p.id);
-  lanzarTrabajo(id, 'procesar', (onProgreso) => motor.procesar(id, { estilos: ESTILOS, onProgreso }));
+  lanzarTrabajo(id, 'procesar', (onProgreso) => motor.procesar(id, { estilos: ESTILOS, onProgreso, gustos: leerConfig().gustos }));
   return { ok: true };
 });
 
@@ -513,12 +514,13 @@ ruta('POST', '/api/proyectos/:id/variar', async ({ p, cuerpo }) => {
   return { previa: urlMedia(r?.previa) || null };
 });
 
-ruta('POST', '/api/proyectos/:id/interpretar', async ({ p, cuerpo }) => {
+ruta('POST', '/api/proyectos/:id/interpretar', async ({ req, p, cuerpo }) => {
   const id = validarId(p.id);
   const texto = String(cuerpo.texto || '').slice(0, 500);
   const { plan } = await proyectoCompleto(id);
   const actual = Number.isFinite(cuerpo.actual) ? cuerpo.actual : undefined;
-  return interpretar(texto, { duracion: plan?.duracion, plan, actual, escenas: escenas || undefined });
+  // Las dudas salen en el idioma de la frase; si no se nota ("zoom 12s"), en el del panel.
+  return interpretar(texto, { duracion: plan?.duracion, plan, actual, escenas: escenas || undefined, idioma: idiomaDe(req) });
 });
 
 ruta('POST', '/api/proyectos/:id/orden', async ({ p, cuerpo }) => {
@@ -753,10 +755,10 @@ const servidor = http.createServer(async (req, res) => {
     if (estado >= 500) console.error(e);
     if (res.headersSent) { res.end(); return; }
     const codigo = e.codigo || 'desconocido';
-    // Los proveedores dan mensajes concretos en español; en otro idioma se usa el texto genérico traducido.
+    // Los proveedores dan mensajes concretos en español; en otro idioma se usa el texto genérico traducido,
+    // salvo que el mensaje ya venga en ese idioma (mensajeLocal: p. ej. los campos de las recetas).
     const idioma = idiomaDe(req);
-    const conocido = !!TEXTOS.es?.servidor?.errores?.[codigo];
-    const base = e.mensajeProveedor && (idioma === 'es' || !conocido) ? e.mensajeProveedor : errorTexto(codigo, idioma);
+    const base = e.mensajeProveedor && (idioma === 'es' || e.mensajeLocal) ? e.mensajeProveedor : errorTexto(codigo, idioma);
     const mensaje = base.replace(/\{(\w+)\}/g, (_, k) => String(e.datos?.[k] ?? ''));
     json(res, estado, { error: codigo, mensaje, ...(e.datos ? e.datos : {}), ...(e.campo ? { campo: e.campo } : {}), ...(e.detalle ? { detalle: String(e.detalle).slice(0, 300) } : {}) });
   }

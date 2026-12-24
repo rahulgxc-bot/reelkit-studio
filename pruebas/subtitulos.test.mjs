@@ -1,15 +1,16 @@
 // Subtítulos y palabra gigante: que dos grupos nunca se vean a la vez, que la palabra que salta no pise a la de al
 // lado, que nada se salga del encuadre y que la palabra gigante entre entera (nada de "GR A IS").
 // La primera parte no necesita nada; la segunda abre la composición en Chrome (si no hay, se salta).
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readdirSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { componer, gruposSubtitulos } from '../motor/lib/componer.mjs';
-import { assSubtitulos, assT } from '../motor/lib/ligera.mjs';
+import { assSubtitulos, assT, dirFuentesAss, anchoTexto, FUENTE_ASS, ALTO_ASS } from '../motor/lib/ligera.mjs';
 import { cargarEfectos, estiloSubtitulos } from '../motor/lib/catalogo.mjs';
-import { R, urlArchivo } from '../motor/lib/util.mjs';
+import { R, urlArchivo, binFfmpeg } from '../motor/lib/util.mjs';
 
 const ESTILOS_SUBS = readdirSync(R('estilos', 'subtitulos')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
 
@@ -57,6 +58,28 @@ test('previa ligera (ASS): ninguna línea se pisa con la siguiente y los tiempos
   }
 });
 
+test('previa ligera (ASS): Montserrat Black estático, mismo tamaño de letra y letter-spacing que la composición', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rk-subs-fuentes-'));
+  try {
+    const d = dirFuentesAss(dir);
+    assert.deepEqual(readdirSync(d), [FUENTE_ASS.archivo], 'libass solo ve el Black (no el variable)');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const ass = assSubtitulos(plan('pop-viral'), palabras());
+  const st = ass.match(/^Style: S,([^,]+),(\d+),/m);
+  assert.equal(st[1], 'Montserrat Black');
+  assert.equal(Number(st[2]), Math.round(104 * ALTO_ASS));
+  // letter-spacing -0,02 em × 104 px en cada línea (en las que se achican, a la misma escala)
+  const dialogos = ass.split('\n').filter((l) => l.startsWith('Dialogue:'));
+  assert.ok(dialogos.every((l) => /\\fsp-\d/.test(l)) && dialogos.filter((l) => !/\\fs\d/.test(l)).every((l) => /\\fsp-2\.08\b/.test(l)), dialogos[0]);
+  // la palabra larga se achica como en la composición: a su franja de 1000 px menos el trazo
+  const largo = ass.split('\n').find((l) => l.includes('IMPRESCINDIBLEMENTE'));
+  const fsLargo = Number(largo.match(/\\fs(\d+)/)[1]);
+  const k = (1000 - 15) / anchoTexto('IMPRESCINDIBLEMENTE', 104, -0.02);
+  assert.ok(Math.abs(fsLargo - 104 * ALTO_ASS * k) <= 1, `${fsLargo}`);
+  // avances de Montserrat Black medidos en Chrome (offsetWidth de .rk-pal a 104 px, -0,02 em)
+  assert.ok(Math.abs(anchoTexto('SUBTÍTULOS', 104, -0.02) - 683) < 6);
+});
+
 test('palabra gigante: entra entera (sin letras escalonadas ni recortes) y encaja en el ancho', async () => {
   const ef = (await cargarEfectos())['palabra-gigante'];
   const ctx = { id: 'fx', sel: '#fx', acento: '#FFE234', r3: (x) => Math.round(x * 1000) / 1000, esc: (s) => s, ocultarSubtitulos: () => '' };
@@ -84,6 +107,47 @@ test('pop viral: la palabra que salta usa la escala que cabe (data-pop), no un 1
 // ---------- en el navegador: fotograma a fotograma a 30 fps ----------
 let navegador = null;
 try { navegador = await (await import('../motor/lib/render.mjs')).abrirNavegador(); } catch { navegador = null; }
+after(() => navegador?.close().catch(() => {})); // también si un filtro (--test-name-pattern) salta la última prueba
+
+// ancho de la tinta (lo que no es negro) de una imagen 1080x1920, sin el borde de 4 px
+function anchoTinta(png) {
+  const r = spawnSync(binFfmpeg(), ['-v', 'error', '-f', 'png_pipe', '-i', '-', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], { input: png, maxBuffer: 1 << 26 });
+  const b = r.stdout, W = 1080, H = 1920;
+  let x0 = W, x1 = -1;
+  for (let y = 4; y < H - 4; y++) for (let x = 4; x < W - 4; x++) {
+    const i = (y * W + x) * 3;
+    if (Math.max(b[i], b[i + 1], b[i + 2]) > 140) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  }
+  return x1 - x0 + 1;
+}
+const hayFfmpeg = spawnSync(binFfmpeg(), ['-version']).status === 0;
+
+// caja-color y marcador quedan fuera: su caja/rotulador cambia la tinta medida y no es la letra
+test('previa ligera y render final: la misma palabra sale del mismo ancho (±5 %) en 5 estilos de subtítulos', { skip: (!navegador && 'no hay Chrome') || (!hayFfmpeg && 'no hay ffmpeg'), timeout: 180000 }, async () => {
+  const fuera = [];
+  const casos = [['pop-viral', 'SUBTÍTULOS'], ['dos-palabras-blanco', 'imprescindiblemente'], ['tres-palabras-karaoke', 'Comunidad'], ['una-palabra', 'SUBTÍTULOS'], ['minimal-minusculas', 'subtítulos']];
+  for (const [id, palabra] of casos) {
+    const pal = [{ texto: palabra, inicio: 0.2, fin: 1.8 }];
+    const p = { version: 1, estilo: 'viral', duracion: 2, semilla: 1, acento: '#FFE234', tramos: [{ desde: 0, hasta: 2 }], subtitulos: { estilo: id, posicionY: 0.5, claves: [] }, eventos: [], audio: {} };
+    const dir = mkdtempSync(join(tmpdir(), 'rk-subs-ancho-'));
+    try {
+      const { html } = await componer({ plan: p, palabras: pal, dirComp: join(dir, 'c') });
+      const page = await navegador.newPage();
+      await page.setViewport({ width: 1080, height: 1920, deviceScaleFactor: 1 });
+      await page.goto(urlArchivo(html), { waitUntil: 'load' });
+      await page.evaluate(() => window.__rk.listo());
+      await page.evaluate(() => window.__rk.seek(1));
+      const chrome = anchoTinta(Buffer.from(await page.screenshot({ type: 'png' })));
+      await page.close();
+      writeFileSync(join(dir, 'subs.ass'), assSubtitulos(p, pal));
+      dirFuentesAss(dir);
+      const r = spawnSync(binFfmpeg(), ['-v', 'error', '-f', 'lavfi', '-i', 'color=black:s=1080x1920:d=2:r=30', '-vf', 'ass=subs.ass:fontsdir=fuentes-ass', '-ss', '1', '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', '-'], { cwd: dir, maxBuffer: 1 << 26 });
+      const ass = anchoTinta(r.stdout);
+      if (!(Math.abs(ass / chrome - 1) <= 0.05)) fuera.push(`${id} "${palabra}": previa ${ass} px, final ${chrome} px`);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  assert.deepEqual(fuera, []);
+});
 
 test('en el navegador, a 30 fps: un solo grupo a la vez, sin palabras pisadas ni fuera del encuadre (6 estilos + gigante + gancho)', { skip: !navegador && 'no hay Chrome', timeout: 300000 }, async (t) => {
   t.after(() => navegador?.close().catch(() => {}));

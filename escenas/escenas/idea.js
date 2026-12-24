@@ -4,8 +4,10 @@
 (function () {
   window.Escenas.escenas.idea = {
     nombre: 'Idea',
+    name: 'Idea',
     autor: 'ReelKit',
     descripcion: 'Bombilla que se enciende y espanta las dudas. Para "la clave es…", trucos, ideas, el momento en que algo se entiende.',
+    description: 'A light bulb switches on and chases the doubts away. For "the key is…", tips, ideas, the moment something clicks.',
     params: { texto: 'La clave', enciende: 1.0 },
     dibujar(api, t, p) {
       const { zona, pal, ease, clamp, mix, tono, lerp } = api;

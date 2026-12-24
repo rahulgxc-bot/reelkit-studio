@@ -4,7 +4,7 @@
  *  1. Cópialo con el nombre de tu escena, en minúsculas y con guiones:  escenas/escenas/mi-escena.js
  *     (los archivos que empiezan por "_" no salen en la lista, así que esta plantilla no aparece).
  *  2. Cambia 'mi-escena' por ese mismo nombre en la línea  window.Escenas.escenas['mi-escena'] = …
- *  3. Rellena nombre, descripción y params (los valores por defecto que la gente podrá cambiar).
+ *  3. Rellena nombre, description (en inglés, sale en docs/GALERIA.md), descripcion (en español, opcional) y params (los valores por defecto que la gente podrá cambiar).
  *  4. Dibuja en dibujar(api, t, p). Mírala en todos los estilos con:
  *        node escenas/galeria.mjs mi-escena
  *     y abre pruebas-locales/escenas/mi-escena.png
@@ -26,8 +26,10 @@
 (function () {
   window.Escenas.escenas['mi-escena'] = {
     nombre: 'Mi escena',
+    name: 'My scene',
     autor: 'tu-usuario-de-github',
     descripcion: 'Qué cuenta y cuándo usarla. Por ejemplo: un círculo que late con un número. Para hablar de X o Y.',
+    description: 'What it shows and when to use it. For example: a pulsing circle with a number. For talking about X or Y.',
     // Valores por defecto. El motor los mezcla con los que lleguen en params.
     params: { numero: 42, texto: 'mi texto' },
 
