@@ -2,8 +2,19 @@
 
 let TEXTOS = {};
 let RESERVA = {}; // es: si a otro idioma le falta un texto, se usa el español
-export const IDIOMAS = ['es', 'en'];
+// Idiomas del panel: uno por cada i18n/<código>.json (el servidor manda la lista en /api/estado).
+export let IDIOMAS = ['es', 'en'];
 export let IDIOMA = 'es';
+export function ponerIdiomas(lista) {
+  if (Array.isArray(lista) && lista.includes('es')) IDIOMAS = lista.filter((c) => /^[a-z]{2}$/.test(c));
+}
+// Nombre de un idioma en ese mismo idioma ('de' → 'Deutsch'), sin tener que escribirlo en ningún sitio.
+export function nombreIdioma(codigo) {
+  try {
+    const n = new Intl.DisplayNames([codigo], { type: 'language' }).of(codigo) || codigo;
+    return n.charAt(0).toLocaleUpperCase(codigo) + n.slice(1);
+  } catch { return codigo; }
+}
 
 // Nombres en inglés de escenas, sonidos y estilos de subtítulos (vienen de /api/estado). En español se enseña el id, que ya es una palabra.
 export const NOMBRES_PIEZAS = { escenas: {}, sonidos: {}, subtitulos: {} };

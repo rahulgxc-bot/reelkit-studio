@@ -12,6 +12,7 @@
     "doctor": "node motor/cli.mjs doctor",
     "revisar": "node scripts/revisar-publicacion.mjs",
     "galeria": "node scripts/galeria.mjs",
+    "colaboradores": "node scripts/colaboradores.mjs",
     "test": "node --test",
     "arrancar": "node instalar/arrancar.mjs",
     "probar:mcp": "node mcp/probar.mjs"

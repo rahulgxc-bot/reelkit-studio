@@ -58,6 +58,19 @@ test('todos los i18n/*.json tienen exactamente las mismas claves, tipos y huecos
   assert.deepEqual(malas, []);
 });
 
+test('cada idioma es i18n/<código de 2 letras>.json con "idioma" igual al código, y el panel lo ofrece', async () => {
+  const { IDIOMAS: DEL_PANEL } = await import('../config.mjs');
+  const malas = [];
+  for (const f of readdirSync(join(RAIZ, 'i18n')).filter((x) => x.endsWith('.json'))) {
+    const codigo = f.slice(0, -5);
+    if (!/^[a-z]{2}$/.test(codigo)) { malas.push(`${f}: el nombre tiene que ser un código de 2 letras en minúsculas (de.json, pt.json…)`); continue; }
+    const datos = JSON.parse(readFileSync(join(RAIZ, 'i18n', f), 'utf8'));
+    if (datos.idioma !== codigo) malas.push(`${f}: "idioma" es "${datos.idioma}", tiene que ser "${codigo}"`);
+    if (!DEL_PANEL.includes(codigo)) malas.push(`${f}: no sale en IDIOMAS de panel/config.mjs`);
+  }
+  assert.deepEqual(malas, []);
+});
+
 test('todas las claves fijas que pide el JS existen en es.json', () => {
   const faltan = [];
   for (const { f, src } of JS) {

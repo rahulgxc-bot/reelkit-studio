@@ -31,6 +31,8 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
     if (e?.campo) return new ErrorHttp(400, 'parametros', { mensajeProveedor: e.message, mensajeLocal, campo: e.campo, datos: { campo: e.campo } });
     return e;
   }
+  // Recetas, avisos y costes existen en español e inglés: con el panel en otro idioma (de, fr…), en inglés.
+  const idiomaProveedor = (req) => (idiomaDe(req) === 'es' ? 'es' : 'en');
   const seguro = (fn) => async (ctx) => { try { return await fn(ctx); } catch (e) { throw traducir(e, idiomaDe(ctx?.req)); } };
 
   function tareaPublica(t) {
@@ -100,7 +102,7 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
 
   ruta('GET', '/api/ia', seguro(async ({ req }) => {
     if (!P) return { disponible: false, motivo };
-    const idioma = idiomaDe(req);
+    const idioma = idiomaProveedor(req);
     const recetas = await P.listarRecetas(idioma);
     for (const r of recetas) {
       // Coste orientativo con los valores por defecto (algunas recetas piden un campo obligatorio: se rellena con "x").
@@ -119,13 +121,13 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
 
   ruta('POST', '/api/ia/preparar', seguro(async ({ req, cuerpo }) => {
     sinProveedores();
-    const plan = await preparar(cuerpo, idiomaDe(req));
+    const plan = await preparar(cuerpo, idiomaProveedor(req));
     return { ...plan, trabajos: plan.trabajos.map(({ referencias, ...t }) => ({ ...t, referencias: Object.keys(referencias || {}).length })) };
   }));
 
   ruta('POST', '/api/ia/generar', seguro(async ({ req, cuerpo }) => {
     sinProveedores();
-    const plan = await preparar(cuerpo, idiomaDe(req));
+    const plan = await preparar(cuerpo, idiomaProveedor(req));
     if (plan.superaLimite && cuerpo.aceptarCoste !== true) {
       throw new ErrorHttp(409, 'coste_alto', { datos: { coste: plan.coste, limite: plan.limite } });
     }
@@ -176,7 +178,7 @@ export async function montarIa({ ruta, ErrorHttp, HOME, emitirGlobal, urlMedia, 
     if (!descripcion) throw new ErrorHttp(400, 'mensaje_vacio');
     const duracion = cuerpo.duracion == null || cuerpo.duracion === '' ? null : Math.max(0.5, Math.min(30, Number(cuerpo.duracion) || 3));
     const d = await P.generarSfxIADetalle({ descripcion, duracion });
-    const textos = P.textosLicenciaElevenlabs(idiomaDe(req));
+    const textos = P.textosLicenciaElevenlabs(idiomaProveedor(req));
     return { url: urlMedia(d.ruta), deCache: d.deCache, coste: d.coste, aviso: textos.aviso, atribucion: textos.atribucion };
   }));
 }

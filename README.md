@@ -123,13 +123,25 @@ reelkit render <id>
 
 **What do I need on my computer?** Windows 10/11, macOS or Linux, about 2 GB free, and Chrome, Chromium or Edge. An NVIDIA GPU makes transcription faster but is not required.
 
-**Which languages?** Captions work in any language Whisper supports. The panel is in English and Spanish and follows your browser language; Portuguese, French and Italian are [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
+**Which languages?** Captions work in any language Whisper supports. The panel is in English and Spanish and follows your browser language. Adding a language is one file, `i18n/<code>.json`, and more than a dozen are open as [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue+label%3Ai18n).
 
 **How do I uninstall it?** Delete the `ReelKit` folder in your user folder and the shortcut.
 
 ## Contributing
 
-The fastest way in is to add a caption style, an effect or a scene: each one is a single file, and contributors are credited by name in the [gallery](docs/GALERIA.md). Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [good first issues](docs/ISSUES_INICIALES.md).
+The fastest way in is to add a caption style, an effect, a scene, a sound or a translation: each one is a single file, and contributors are credited by name in the [gallery](docs/GALERIA.md) and below. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and pick one of the [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue). **One good first issue per person**, so there is room for everyone who is starting out; after that, any other issue is yours to take.
+
+## Contributors
+
+Thank you to everyone who has made ReelKit Studio better.
+
+<!-- colaboradores:inicio -->
+| | Contributor | Contribution |
+|---|---|---|
+| <img src="https://github.com/anushkasingh-commits.png?size=80" width="40" height="40" alt=""> | [anushkasingh-commits](https://github.com/anushkasingh-commits) | Check translation keys across all i18n language files ([#19](https://github.com/thedestructorrrr/reelkit-studio/pull/19)) |
+<!-- colaboradores:fin -->
+
+This list is generated from merged pull requests with `npm run colaboradores`.
 
 ## License
 

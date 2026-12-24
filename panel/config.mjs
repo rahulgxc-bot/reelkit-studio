@@ -1,8 +1,9 @@
 // Configuración del usuario en REELKIT_HOME/config.json.
 // Las claves nunca salen enteras hacia el navegador: solo enmascaradas.
-import { mkdirSync, readFileSync, writeFileSync, renameSync, existsSync, chmodSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, renameSync, existsSync, chmodSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const PROVEEDORES = ['openai', 'elevenlabs', 'apimart'];
 
@@ -23,10 +24,15 @@ const POR_DEFECTO = {
     subtitulos: { tamano: 'mediano' }, // pequeno | mediano | grande
   },
   voz: { navegador: false }, // usar Web Speech API en lugar de Whisper
-  idioma: null, // null = el del navegador; 'es' | 'en'
+  idioma: null, // null = el del navegador; si no, uno de IDIOMAS
 };
 
-export const IDIOMAS = ['es', 'en'];
+// Idiomas del panel: uno por cada i18n/<código>.json. Para añadir uno basta con crear el archivo.
+// Español primero (es el de reserva), luego inglés y el resto por orden alfabético.
+const I18N = join(dirname(fileURLToPath(import.meta.url)), '..', 'i18n');
+export const IDIOMAS = [...new Set(['es', 'en', ...readdirSync(I18N)
+  .filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)).sort()])]
+  .filter((c) => c === 'es' || existsSync(join(I18N, `${c}.json`)));
 
 function rutaConfig() {
   return join(reelkitHome(), 'config.json');

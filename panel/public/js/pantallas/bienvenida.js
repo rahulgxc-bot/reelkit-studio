@@ -1,5 +1,5 @@
 // Bienvenida "doctor": comprueba el equipo, pregunta por las claves opcionales (de una en una) y por los gustos.
-import { h, t, icono, copiar, aviso } from '../ui.js';
+import { h, t, icono, copiar, aviso, IDIOMAS, nombreIdioma } from '../ui.js';
 import { api } from '../api.js';
 
 const PROVEEDORES = ['openai', 'elevenlabs', 'apimart'];
@@ -191,12 +191,18 @@ export async function montar(raiz, _params, { ir, estado }) {
 
     // Idioma (se aplica al momento) y subidas de referencias para la IA.
     const idiomaActual = estado.config.idioma || 'auto';
-    const selectorIdioma = segmentado([['auto', t('bienvenida.gustos.idiomaAuto')], ['es', 'Español'], ['en', 'English']], idiomaActual, async (v) => {
+    // Un idioma por cada i18n/<código>.json; con muchos, una lista desplegable en vez de botones.
+    const opcionesIdioma = [['auto', t('bienvenida.gustos.idiomaAuto')], ...IDIOMAS.map((c) => [c, nombreIdioma(c)])];
+    const cambiarIdioma = async (v) => {
       try {
         estado.config = await api.post('/api/config', { idioma: v === 'auto' ? null : v, gustos: g, voz });
         location.reload();
       } catch (e) { aviso(e.message, 'mal'); }
-    }, { centrado: true });
+    };
+    const selectorIdioma = opcionesIdioma.length <= 4
+      ? segmentado(opcionesIdioma, idiomaActual, cambiarIdioma, { centrado: true })
+      : h('select', { class: 'campo', 'aria-label': t('bienvenida.gustos.idioma'), onchange: (e) => cambiarIdioma(e.target.value) },
+        opcionesIdioma.map(([v, etiqueta]) => h('option', { value: v, selected: v === idiomaActual }, etiqueta)));
     // Calidad de la transcripción en este ordenador (se guarda al momento, como el idioma).
     const calidadActual = estado.config.whisper?.calidad || 'equilibrada';
     const selectorWhisper = segmentado(['rapida', 'equilibrada', 'maxima'].map((c) => [c, t(`bienvenida.gustos.whisperCalidades.${c}`)]), calidadActual, async (v) => {

@@ -4,22 +4,25 @@
 // - duracion: duración del vídeo final en segundos (para validar tiempos y "al final").
 // - plan: plan.json actual (para "quita el último efecto", subtítulos relativos…).
 // - actual: segundo en el que está el reproductor (para "aquí" / "ahora").
-// - idioma: 'es' | 'en', idioma del panel. Las dudas salen en el idioma de la frase; si la frase no deja
-//   claro el idioma ("zoom 12s"), en este. Por defecto, español.
+// - idioma: idioma del panel ('es', 'en', 'de'…). Las dudas salen en el idioma de la frase; si la frase no deja
+//   claro el idioma ("zoom 12s"), en este. Por defecto, español. Las reglas entienden español e inglés; con el
+//   panel en otro idioma, las dudas usan su i18n/<idioma>.json → "ordenes" (o el inglés si falta un texto).
 //
 // El inglés no duplica reglas: normalizar() traduce las palabras inglesas a las españolas que ya entienden
 // las reglas ("lower the music" → "baja the musica", "cut from 30 to 35" → "corta del 30 a 35").
 //
 // Sin dependencias. Las preguntas de duda salen de i18n/<idioma>.json → "ordenes".
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
-export const IDIOMAS = ['es', 'en'];
+export const IDIOMAS = ['es', 'en']; // idiomas que entienden las reglas
 const TEXTOS = {};
-for (const idioma of IDIOMAS) {
+let archivosI18n = [];
+try { archivosI18n = readdirSync(join(AQUI, '..', 'i18n')).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)); } catch { /* */ }
+for (const idioma of new Set([...IDIOMAS, ...archivosI18n])) {
   try {
     TEXTOS[idioma] = JSON.parse(readFileSync(join(AQUI, '..', 'i18n', `${idioma}.json`), 'utf8')).ordenes || {};
   } catch { TEXTOS[idioma] = {}; /* sin i18n: se usan los textos de reserva */ }
@@ -173,7 +176,8 @@ export function detectarIdioma(texto, preferido) {
   }
   if (en > es) return 'en';
   if (es > en) return 'es';
-  return IDIOMAS.includes(preferido) ? preferido : 'es';
+  if (IDIOMAS.includes(preferido)) return preferido;
+  return preferido && TEXTOS[preferido] ? 'en' : 'es'; // panel en otro idioma (de, fr…): las reglas, en inglés
 }
 
 // ───────────────────────────── inglés → reglas ─────────────────────────────
@@ -645,10 +649,13 @@ export function interpretar(texto, ctx = {}) {
   const eventos = Array.isArray(plan?.eventos) ? plan.eventos : [];
   // Idioma de las dudas: el de la frase; si no se sabe, el del panel.
   const idioma = detectarIdioma(texto, ctx.idioma);
+  // Panel en otro idioma (de, fr…) y la frase no es claramente española ni inglesa: las dudas, en el del panel.
+  const otroPanel = !IDIOMAS.includes(ctx.idioma) && TEXTOS[ctx.idioma] && detectarIdioma(texto, 'es') !== detectarIdioma(texto, 'en');
+  const idiomaDudas = otroPanel ? ctx.idioma : idioma;
   const fmt = idioma === 'es' ? fmtEs : fmtEn;
   const nombre = (objeto) => nombreObjeto(objeto, idioma);
   const s = normalizar(texto, idioma);
-  if (!s) return { ordenes: [], dudas: txt(idioma, 'vacio', {}, 'Escribe o di lo que quieres cambiar.') };
+  if (!s) return { ordenes: [], dudas: txt(idiomaDudas, 'vacio', {}, 'Escribe o di lo que quieres cambiar.') };
 
   // Proteger rangos "entre X y Y" antes de partir por " y ".
   const protegidos = [];
@@ -690,7 +697,7 @@ export function interpretar(texto, ctx = {}) {
   const ordenes = [];
   const quitadas = new Set();
   let dudas = null;
-  const duda = (clave, vars, reserva) => { if (!dudas) dudas = txt(idioma, clave, vars, reserva); };
+  const duda = (clave, vars, reserva) => { if (!dudas) dudas = txt(idiomaDudas, clave, vars, reserva); };
 
   const resolverTiempo = (p, durEfecto = 0) => {
     let t = p.tiempo;
@@ -880,7 +887,7 @@ export function interpretar(texto, ctx = {}) {
   }
 
   if (!ordenes.length && !dudas) {
-    dudas = txt(idioma, 'noEntiendo', {}, 'No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom».');
+    dudas = txt(idiomaDudas, 'noEntiendo', {}, 'No te he entendido. Prueba con algo como «en el segundo 12 pon un zoom».');
   }
   const res = { ordenes };
   if (dudas) res.dudas = dudas;

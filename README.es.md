@@ -123,13 +123,25 @@ reelkit render <id>
 
 **¿Qué necesito?** Windows 10/11, macOS o Linux, unos 2 GB libres y Chrome, Chromium o Edge. Con una tarjeta gráfica NVIDIA transcribe más rápido, pero no hace falta.
 
-**¿En qué idiomas?** Los subtítulos, en cualquier idioma que entienda Whisper. El panel está en español e inglés y sigue el idioma del navegador; el portugués, el francés y el italiano son [issues para empezar](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
+**¿En qué idiomas?** Los subtítulos, en cualquier idioma que entienda Whisper. El panel está en español e inglés y sigue el idioma del navegador. Añadir un idioma es un solo archivo, `i18n/<código>.json`, y hay más de una docena abiertos como [issues para empezar](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue+label%3Ai18n).
 
 **¿Cómo lo desinstalo?** Borra la carpeta `ReelKit` de tu usuario y el acceso directo.
 
 ## Colaborar
 
-Lo más fácil para empezar es crear un estilo de subtítulos, un efecto o una escena: cada uno es un solo archivo y quien lo hace sale con su nombre en la [galería](docs/GALERIA.md). Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y los [issues para empezar](docs/ISSUES_INICIALES.md).
+Lo más fácil para empezar es crear un estilo de subtítulos, un efecto, una escena, un sonido o una traducción: cada uno es un solo archivo y quien lo hace sale con su nombre en la [galería](docs/GALERIA.md) y aquí abajo. Empieza por [CONTRIBUTING.md](CONTRIBUTING.md) y elige uno de los [issues para empezar](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue). **Un issue para empezar por persona**, para que haya sitio para todos los que empiezan; después, cualquier otro issue es tuyo.
+
+## Colaboradores
+
+Gracias a todas las personas que han mejorado ReelKit Studio.
+
+<!-- colaboradores:inicio -->
+| | Colaborador | Aportación |
+|---|---|---|
+| <img src="https://github.com/anushkasingh-commits.png?size=80" width="40" height="40" alt=""> | [anushkasingh-commits](https://github.com/anushkasingh-commits) | Check translation keys across all i18n language files ([#19](https://github.com/thedestructorrrr/reelkit-studio/pull/19)) |
+<!-- colaboradores:fin -->
+
+Esta lista sale de los pull requests fusionados con `npm run colaboradores`.
 
 ## Licencia
 

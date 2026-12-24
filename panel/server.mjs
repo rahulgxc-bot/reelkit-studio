@@ -41,6 +41,8 @@ function idiomaDe(req) {
   }
   return 'es';
 }
+// El motor y los proveedores hablan español o inglés: con el panel en otro idioma (de, fr…) responden en inglés.
+const idiomaMotor = (idioma) => (idioma === 'es' ? 'es' : 'en');
 const errorTexto = (codigo, idioma = 'es') => {
   const e = (TEXTOS[idioma] || TEXTOS.es).servidor?.errores || {};
   return e[codigo] || TEXTOS.es.servidor?.errores?.[codigo] || e.desconocido || codigo;
@@ -438,10 +440,10 @@ const ctxModulos = { ruta, ErrorHttp, HOME, PUERTO, validarId, emitirSuelto, emi
 
 ruta('GET', '/api/estado', async () => ({
   stub, motivo, faltan, version: VERSION, home: HOME, escenas, nombresPiezas,
-  plataforma: process.platform,
+  plataforma: process.platform, idiomas: IDIOMAS,
 }));
 
-ruta('GET', '/api/doctor', async ({ req }) => motor.doctor({ idioma: idiomaDe(req) }));
+ruta('GET', '/api/doctor', async ({ req }) => motor.doctor({ idioma: idiomaMotor(idiomaDe(req)) }));
 ruta('GET', '/api/config', async () => configPublica());
 ruta('POST', '/api/config', async ({ cuerpo }) => {
   try { return actualizarConfig(cuerpo); } catch (e) { throw new ErrorHttp(e.estado || 400, e.message, { campo: e.campo }); }

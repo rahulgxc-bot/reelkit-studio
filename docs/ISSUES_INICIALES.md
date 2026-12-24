@@ -4,6 +4,18 @@
 
 **These are open as issues:** https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue (pick one there and comment). #5 (English) and #20 (Space to play) are already done; #9 now extends the existing test in `panel/pruebas/i18n.test.mjs`.
 
+**One good first issue per person.** They are kept for first-time contributors so there is room for everyone who is starting out; after the first merged PR, any other issue is open to you.
+
+## Second round (GitHub issues #20–#42)
+
+Translations no longer need code: a language is just `i18n/<code>.json` (see "Add a language to the panel" in [CONTRIBUTING.md](../CONTRIBUTING.md)). The steps of #5–#7 were rewritten to match.
+
+- Translations `[i18n]`: German #20, Dutch #21, Polish #22, Turkish #23, Indonesian #24, Hindi #25, Japanese #26, Korean #27, Russian #28, Catalan #29, Ukrainian #30, Vietnamese #31.
+- Caption styles `[subtitulos]`: "Classic yellow" #32, "Gradient pop" #33.
+- Effects `[efectos]`: "letterbox bars" #34, "black and white" #35, "progress bar" #36.
+- Scenes `[escenas]`: "progress ring" #37, "star rating" #38.
+- Sound `[sonido]`: "coin" #39, "heartbeat" #40, music genres "hip hop" #41 and "piano" #42 (both replace an alias to `lofi` in `motor/lib/gustos.mjs`).
+
 Common "done when" for every issue, add it at the end of each body:
 
 > **Done when** `npm test` and `npm run revisar` pass, `npm run galeria` has been run if you added a style, effect, scene or sound, the new file has `"autor": "<your GitHub user>"`, and the PR includes a screenshot or GIF.
@@ -49,7 +61,7 @@ Common "done when" for every issue, add it at the end of each body:
 
 ## Panel translations `[i18n]`
 
-All panel text lives in `i18n/es.json`. The panel loads it with `cargarTextos(idioma)` in `panel/public/js/ui.js`.
+All panel text lives in `i18n/es.json`. The panel loads it with `cargarTextos(idioma)` in `panel/public/js/ui.js`. Every `i18n/<code>.json` is offered in Settings automatically (no list to edit).
 
 ### 5. Translate the panel to English
 

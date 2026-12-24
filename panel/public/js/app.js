@@ -1,5 +1,5 @@
 // Arranque y enrutado por hash: #/bienvenida, #/nuevo, #/procesando/<id>, #/estilos/<id>, #/editor/<id>, #/biblioteca
-import { cargarTextos, elegirIdioma, h, t, aviso, NOMBRES_PIEZAS } from './ui.js';
+import { cargarTextos, elegirIdioma, ponerIdiomas, h, t, aviso, NOMBRES_PIEZAS } from './ui.js';
 import { api, escucharGlobal } from './api.js';
 
 const PANTALLAS = {
@@ -58,6 +58,7 @@ async function arrancar() {
     document.getElementById('app').replaceChildren(h('div', { class: 'contenedor estrecho' }, h('h1', {}, t('app.errorRed'))));
     return;
   }
+  ponerIdiomas(estado.servidor?.idiomas);
   await cargarTextos(elegirIdioma(estado.config));
   Object.assign(NOMBRES_PIEZAS, estado.servidor?.nombresPiezas || {});
   document.title = `${t('app.nombre')} · ${t('app.lema')}`;

@@ -1,6 +1,6 @@
 # Contributing to ReelKit Studio
 
-Thanks for helping. Most contributions are **one new file**: a caption style, an effect, a scene, a sound or a translation. Copy an existing one, change it, test it, open a PR. Your name goes into the [gallery](docs/GALERIA.md).
+Thanks for helping. Most contributions are **one new file**: a caption style, an effect, a scene, a sound or a translation. Copy an existing one, change it, test it, open a PR. Your name goes into the [gallery](docs/GALERIA.md) and the Contributors list in the README.
 
 > Puedes escribir issues y PRs en español o en inglés. The code and field names are in Spanish (the project started in Spanish); the glossary below covers what you need.
 
@@ -34,7 +34,7 @@ A caption style is two files in `estilos/subtitulos/`: a JSON with the settings 
    - `palabrasMax`: 1 to 3 words on screen at once
    - `maxCaracteres`: max letters per group
    - `mayusculas`: `true` for UPPERCASE
-   - `animacion`: `pop`, `pop-palabra`, `karaoke` or `caja`
+   - `animacion`: `pop`, `pop-palabra`, `karaoke`, `caja` or `fundido` (fade)
    - `colorClave` / `colorActiva`: a color like `"#FFD84D"` or `"acento"` (the accent color of the reel style)
 3. In the CSS, style these classes: `.rk-sub` (the group), `.rk-pal` (each word), `.rk-pal.clave` (keywords), `.rk-pal.activa` (the word being spoken). Variables: `--rk-acento`, `--rk-clave`, `--rk-activa`. Fonts available: `'RK Sans'` (Montserrat, weights 100–900) and `'RK Display'` (Bebas Neue). Use sizes that read well on a phone (80–110 px on a 1080×1920 canvas).
 4. Try it on your project and render a quick preview:
@@ -77,13 +77,28 @@ Scenes are animated drawings (growth chart, calendar, steps…) that work in all
    Open `pruebas-locales/escenas/my-scene.png`. The script also checks that the same `t` always draws the same frame.
 4. `npm run galeria`, `npm run revisar`, PR with the PNG.
 
+## Add a language to the panel
+
+A language is **one file**: `i18n/<code>.json`, where `<code>` is the two-letter ISO 639-1 code in lowercase (`de`, `ja`, `pt`…). There is no list to update: the panel finds every file in `i18n/` and shows it in Settings → Panel language with its own name (Deutsch, 日本語…).
+
+1. `cp i18n/en.json i18n/de.json` (English is the easiest to translate from; `i18n/es.json` is the original and has the same keys).
+2. Change `"idioma": "en"` to `"idioma": "de"`.
+3. Translate the **values**, never the keys. Keep placeholders like `{n}`, `{nombre}` or `{pct}` exactly as they are, keep arrays with the same number of items, and leave product names (ReelKit Studio, Claude Code, OpenAI, ElevenLabs, APIMart) as they are. Machine translation is fine as a first draft if you read it through.
+4. `node --test panel/pruebas/i18n.test.mjs` lists any missing or extra key and any broken placeholder.
+5. `npm run panel`, open **Settings**, pick your language and take a screenshot for the PR.
+
+Typed commands ("zoom at 12") are understood in English and Spanish; with the panel in another language, the replies of the command box come from the `ordenes` section of your file, so translate it too. Texts from the engine and the AI providers fall back to English.
+
 ## Other good contributions
 
-- **Translation of the panel**: copy `i18n/es.json` to `i18n/<lang>.json` and translate the values, not the keys.
 - **Sound effects and music genres**: they are synthesized in `sonido/sfx.mjs` (`SFX`) and `sonido/musica.mjs` (`GENEROS`); give each one a `nombre` and an English `description`. No samples or third-party audio files, ever.
 - **Reel styles**: `estilos/limpio.json`, `viral.json` and `animado.json` decide how often to zoom, which effects to use and which music.
 
-Ready-to-pick tasks, each under an hour: [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue).
+Ready-to-pick tasks, each under an hour: [good first issues](https://github.com/thedestructorrrr/reelkit-studio/labels/good%20first%20issue). Comment "I'll take it" and it gets assigned to you.
+
+### One good first issue per person
+
+Good first issues are kept for people making their **first** contribution here, so please take just one. That way there is room for everyone who is starting out, and the next newcomer still finds something easy waiting for them. Once your first PR is merged, you are very welcome to take any other issue (`help wanted`, `idea`, bugs…) or to propose your own: no limits there.
 
 ## Rules for every PR
 
@@ -91,7 +106,7 @@ Ready-to-pick tasks, each under an hour: [good first issues](https://github.com/
 - `npm test` and `npm run revisar` pass (CI runs both). `revisar` blocks API keys, personal paths and audio/video files.
 - No assets you don't have the right to share: no music, sound effects, images or fonts from other people unless their license allows redistribution (fonts: SIL OFL, with its `OFL.txt`).
 - Node 20+, ES modules (`.mjs` or `export default`), no new dependencies without asking in an issue first.
-- Text shown to users is in Spanish and goes in `i18n/es.json` when it is panel text.
+- New panel text goes in `i18n/es.json` and `i18n/en.json`. Every other `i18n/*.json` needs the same keys (the test checks it): if you don't speak that language, put the English text there.
 - Add `autor` with your GitHub username to anything you create, and a short English `description` (`descripcion` in Spanish is optional). `npm test` fails if a piece in the gallery has no `description`.
 
 By contributing you agree that your work is published under the [MIT license](LICENSE) and that you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
